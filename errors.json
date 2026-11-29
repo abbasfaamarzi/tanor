@@ -1,0 +1,22 @@
+{
+  "general": [
+    {
+      "line": 38,
+      "type": "traceback",
+      "exception": "SyntaxError",
+      "message": "invalid syntax",
+      "traceback_lines": 34,
+      "timestamp": "2026-11-29T19:15:54+00:00",
+      "init_bat_hash": "a3aa0c097077dac73873a1c5f6b69e02a7d6c5e17bdf1483c1bd74f518af7694"
+    },
+    {
+      "line": 45,
+      "type": "traceback",
+      "exception": "ImportError",
+      "message": "cannot import name 'cc_delim_re' from 'django.utils.cache' (C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages\\django\\utils\\cache.py)",
+      "traceback_lines": 41,
+      "timestamp": "2026-11-29T19:22:18+00:00",
+      "init_bat_hash": "a3aa0c097077dac73873a1c5f6b69e02a7d6c5e17bdf1483c1bd74f518af7694"
+    }
+  ]
+}

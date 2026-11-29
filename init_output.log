@@ -1,0 +1,19 @@
+# init.bat run @ 2026-11-29T19:30:45+00:00
+# ============================================================
+================================================
+   Running initialization commands
+================================================
+[Running terminal commands]
+PYTHON: C:\Users\user\PycharmProjects\tanor\.venv\Scripts\python.exe
+DJANGO: 6.1.3
+DRF_BEFORE: 3.18.3
+Installed DRF: 3.18.3
+PYTHON: C:\Users\user\PycharmProjects\tanor\.venv\Scripts\python.exe
+DJANGO: 6.1.3
+DRF: 3.18.3
+DRF_IMPORT_CHECK: OK
+System check identified no issues (0 silenced).
+================================================
+   All commands executed successfully.
+================================================
+Press any key to continue . . . 

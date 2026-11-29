@@ -1,0 +1,86 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f2f5ef">
+  <title>نان‌راه | سفارش و توزیع نان</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'api/app.css' %}">
+  <script defer src="{% static 'api/app.js' %}"></script>
+</head>
+<body>
+  <div id="loginView" class="login-layout">
+    <section class="login-intro">
+      <div class="brand brand-light"><span class="brand-mark">ن</span><span><b>نان‌راه</b><small>نان خوب، انتخاب آگاهانه</small></span></div>
+      <div class="intro-copy">
+        <span class="eyebrow eyebrow-light">تجربه یکپارچه نان تازه</span>
+        <h1>از تنور تا درِ خانه،<br>با خیال راحت.</h1>
+        <p>سفارش نان، مدیریت نانوایی، برنامه پیک و حسابداری در یک پلتفرم متصل.</p>
+        <div class="intro-points"><span>✓ سفارش‌های زمان‌بندی‌شده</span><span>✓ پرداخت شفاف در محل</span><span>✓ پیگیری تا تحویل</span></div>
+      </div>
+      <div class="intro-foot">نان‌راه · نسخه توسعه و آزمایش</div>
+    </section>
+    <section class="login-side">
+      <div class="login-card">
+        <div class="mobile-brand brand"><span class="brand-mark">ن</span><span><b>نان‌راه</b><small>سامانه سفارش و توزیع نان</small></span></div>
+        <span class="eyebrow">خوش آمدید</span>
+        <h2>ورود به نان‌راه</h2>
+        <p class="muted">برای ورود، شماره موبایل و نقش خود را انتخاب کنید.</p>
+        <form id="loginForm" class="form-stack">
+          <label class="field-label" for="mobileInput">شماره موبایل</label>
+          <input id="mobileInput" class="text-input" type="tel" inputmode="numeric" autocomplete="tel" value="09121234567" placeholder="۰۹۱۲۱۲۳۴۵۶۷" required>
+          <label class="field-label" for="roleInput">ورود به عنوان</label>
+          <select id="roleInput" class="text-input">
+            <option value="customer">مشتری</option>
+            <option value="merchant">نانوایی / فروشنده</option>
+            <option value="courier">پیک</option>
+            <option value="admin">مدیریت</option>
+          </select>
+          <label class="field-label" for="otpInput">کد تأیید آزمایشی</label>
+          <input id="otpInput" class="text-input otp-input" type="text" inputmode="numeric" maxlength="4" value="1234" placeholder="۱۲۳۴" required>
+          <button class="btn btn-primary btn-large" type="submit" id="loginButton">ورود به پنل <span>←</span></button>
+          <div id="loginError" class="form-error" role="alert"></div>
+        </form>
+        <div class="demo-access">
+          <b>ورود سریع برای آزمایش</b>
+          <div class="demo-grid">
+            <button type="button" data-demo-role="customer" data-demo-mobile="09121234567">مشتری</button>
+            <button type="button" data-demo-role="merchant" data-demo-mobile="09120000002">فروشنده</button>
+            <button type="button" data-demo-role="courier" data-demo-mobile="09120000003">پیک تأییدشده</button>
+            <button type="button" data-demo-role="admin" data-demo-mobile="09120000004">مدیریت</button>
+            <button type="button" data-demo-role="courier" data-demo-mobile="09120000006">پیک در انتظار</button>
+          </div>
+          <small>کد آزمایشی ۱۲۳۴ است. در محیط توسعه هیچ پیامک یا تراکنش واقعی انجام نمی‌شود.</small>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="appView" class="app-layout hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand sidebar-brand" href="#home"><span class="brand-mark">ن</span><span><b>نان‌راه</b><small>پنل یکپارچه</small></span></a>
+      <div class="sidebar-caption" id="roleCaption">فضای کاری</div>
+      <nav id="sideNav" class="side-nav" aria-label="منوی اصلی"></nav>
+      <div class="sidebar-bottom">
+        <div class="support-card"><span class="support-icon">؟</span><div><b>راهنمای نان‌راه</b><small>نسخه توسعه · اطلاعات آزمایشی</small></div></div>
+        <button id="logoutButton" class="nav-link logout-link"><span class="nav-icon">↪</span>خروج از حساب</button>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuToggle" aria-label="باز کردن منو">☰</button>
+        <div class="topbar-heading"><span class="eyebrow" id="breadcrumb">نان‌راه / خانه</span><h1 id="pageTitle">داشبورد</h1></div>
+        <div class="topbar-actions"><span class="environment-pill"><i></i>محیط آزمایشی</span><div class="user-menu"><span class="avatar" id="userAvatar">ن</span><span><b id="userName">کاربر</b><small id="userRole">مشتری</small></span></div></div>
+      </header>
+      <div class="page-content" id="pageContent"><div class="loading-state">در حال دریافت اطلاعات…</div></div>
+      <footer class="app-footer">نان‌راه · نسخه توسعه Django REST Framework · پرداخت واقعی فعال نیست</footer>
+    </main>
+  </div>
+  <div id="toastHost" class="toast-host" aria-live="polite" aria-atomic="true"></div>
+  <div id="modalHost"></div>
+</body>
+</html>
