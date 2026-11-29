@@ -1,4 +1,566 @@
 {
+  "api\\choices.py": [
+    [
+      1,
+      "\"\"\"Centralized business choices for Nanrah."
+    ],
+    [
+      2,
+      ""
+    ],
+    [
+      3,
+      "Keep stable values here so models, serializers and services share one source."
+    ],
+    [
+      4,
+      "\"\"\""
+    ],
+    [
+      5,
+      "from django.db import models"
+    ],
+    [
+      6,
+      ""
+    ],
+    [
+      7,
+      ""
+    ],
+    [
+      8,
+      "class UserRole(models.TextChoices):"
+    ],
+    [
+      9,
+      "    CUSTOMER = \"customer\", \"مشتری\""
+    ],
+    [
+      10,
+      "    MERCHANT = \"merchant\", \"فروشنده\""
+    ],
+    [
+      11,
+      "    COURIER = \"courier\", \"پیک\""
+    ],
+    [
+      12,
+      "    ADMIN = \"admin\", \"مدیر سامانه\""
+    ],
+    [
+      13,
+      ""
+    ],
+    [
+      14,
+      ""
+    ],
+    [
+      15,
+      "class CustomerType(models.TextChoices):"
+    ],
+    [
+      16,
+      "    INDIVIDUAL = \"individual\", \"شخصی\""
+    ],
+    [
+      17,
+      "    ORGANIZATION = \"organization\", \"سازمانی\""
+    ],
+    [
+      18,
+      ""
+    ],
+    [
+      19,
+      ""
+    ],
+    [
+      20,
+      "class MerchantType(models.TextChoices):"
+    ],
+    [
+      21,
+      "    HOME = \"home\", \"خانگی\""
+    ],
+    [
+      22,
+      "    PRIVATE = \"private\", \"خصوصی\""
+    ],
+    [
+      23,
+      "    GOVERNMENT = \"government\", \"دولتی\""
+    ],
+    [
+      24,
+      "    OTHER = \"other\", \"سایر\""
+    ],
+    [
+      25,
+      ""
+    ],
+    [
+      26,
+      ""
+    ],
+    [
+      27,
+      "class CourierApproval(models.TextChoices):"
+    ],
+    [
+      28,
+      "    PENDING = \"pending\", \"در انتظار بررسی\""
+    ],
+    [
+      29,
+      "    APPROVED = \"approved\", \"تأیید شده\""
+    ],
+    [
+      30,
+      "    REJECTED = \"rejected\", \"رد شده\""
+    ],
+    [
+      31,
+      "    SUSPENDED = \"suspended\", \"تعلیق شده\""
+    ],
+    [
+      32,
+      ""
+    ],
+    [
+      33,
+      ""
+    ],
+    [
+      34,
+      "class CourierAvailability(models.TextChoices):"
+    ],
+    [
+      35,
+      "    OFFLINE = \"offline\", \"خارج از دسترس\""
+    ],
+    [
+      36,
+      "    AVAILABLE = \"available\", \"آزاد\""
+    ],
+    [
+      37,
+      "    BUSY = \"busy\", \"مشغول\""
+    ],
+    [
+      38,
+      "    ON_DELIVERY = \"on_delivery\", \"در حال تحویل سفارش\""
+    ],
+    [
+      39,
+      ""
+    ],
+    [
+      40,
+      ""
+    ],
+    [
+      41,
+      "class ProductSalesMode(models.TextChoices):"
+    ],
+    [
+      42,
+      "    MARKETPLACE = \"marketplace\", \"بازارگاه\""
+    ],
+    [
+      43,
+      "    OWNED = \"owned\", \"فروش اختصاصی نان‌راه\""
+    ],
+    [
+      44,
+      ""
+    ],
+    [
+      45,
+      ""
+    ],
+    [
+      46,
+      "class BreadType(models.TextChoices):"
+    ],
+    [
+      47,
+      "    SANGAK = \"sangak\", \"سنگک\""
+    ],
+    [
+      48,
+      "    BARBARI = \"barbari\", \"بربری\""
+    ],
+    [
+      49,
+      "    TAFTON = \"tafton\", \"تافتون\""
+    ],
+    [
+      50,
+      "    LAVASH = \"lavash\", \"لواش\""
+    ],
+    [
+      51,
+      "    OTHER = \"other\", \"سایر\""
+    ],
+    [
+      52,
+      ""
+    ],
+    [
+      53,
+      ""
+    ],
+    [
+      54,
+      "class OrderDeliveryType(models.TextChoices):"
+    ],
+    [
+      55,
+      "    IMMEDIATE = \"immediate\", \"فوری\""
+    ],
+    [
+      56,
+      "    MORNING = \"morning\", \"صبح\""
+    ],
+    [
+      57,
+      "    LUNCH = \"lunch\", \"ظهر\""
+    ],
+    [
+      58,
+      "    DINNER = \"dinner\", \"شام\""
+    ],
+    [
+      59,
+      ""
+    ],
+    [
+      60,
+      ""
+    ],
+    [
+      61,
+      "class OrderPaymentMethod(models.TextChoices):"
+    ],
+    [
+      62,
+      "    CASH = \"cash\", \"نقدی در محل\""
+    ],
+    [
+      63,
+      "    POS = \"pos\", \"کارت‌خوان پیک\""
+    ],
+    [
+      64,
+      "    TRANSFER = \"transfer\", \"کارت‌به‌کارت\""
+    ],
+    [
+      65,
+      "    ONLINE = \"online\", \"پرداخت آنلاین آزمایشی\""
+    ],
+    [
+      66,
+      ""
+    ],
+    [
+      67,
+      ""
+    ],
+    [
+      68,
+      "class OrderStatus(models.TextChoices):"
+    ],
+    [
+      69,
+      "    NEW = \"new\", \"در انتظار پذیرش فروشنده\""
+    ],
+    [
+      70,
+      "    ACCEPTED = \"accepted\", \"تأیید فروشنده\""
+    ],
+    [
+      71,
+      "    PREPARING = \"preparing\", \"در حال آماده‌سازی\""
+    ],
+    [
+      72,
+      "    READY = \"ready\", \"آماده تحویل به پیک\""
+    ],
+    [
+      73,
+      "    COURIER_ACCEPTED = \"courier_accepted\", \"پیک پذیرفت\""
+    ],
+    [
+      74,
+      "    PICKED_UP = \"picked_up\", \"تحویل پیک شد\""
+    ],
+    [
+      75,
+      "    DELIVERED = \"delivered\", \"تحویل شد\""
+    ],
+    [
+      76,
+      "    CANCELLED = \"cancelled\", \"لغو شد\""
+    ],
+    [
+      77,
+      ""
+    ],
+    [
+      78,
+      ""
+    ],
+    [
+      79,
+      "class OrderPaymentStatus(models.TextChoices):"
+    ],
+    [
+      80,
+      "    PENDING = \"pending\", \"در انتظار پرداخت\""
+    ],
+    [
+      81,
+      "    PAID = \"paid\", \"پرداخت‌شده\""
+    ],
+    [
+      82,
+      "    REFUNDED = \"refunded\", \"بازپرداخت‌شده\""
+    ],
+    [
+      83,
+      ""
+    ],
+    [
+      84,
+      ""
+    ],
+    [
+      85,
+      "class ShiftDay(models.TextChoices):"
+    ],
+    [
+      86,
+      "    SATURDAY = \"saturday\", \"شنبه\""
+    ],
+    [
+      87,
+      "    SUNDAY = \"sunday\", \"یکشنبه\""
+    ],
+    [
+      88,
+      "    MONDAY = \"monday\", \"دوشنبه\""
+    ],
+    [
+      89,
+      "    TUESDAY = \"tuesday\", \"سه‌شنبه\""
+    ],
+    [
+      90,
+      "    WEDNESDAY = \"wednesday\", \"چهارشنبه\""
+    ],
+    [
+      91,
+      "    THURSDAY = \"thursday\", \"پنجشنبه\""
+    ],
+    [
+      92,
+      "    FRIDAY = \"friday\", \"جمعه\""
+    ],
+    [
+      93,
+      ""
+    ],
+    [
+      94,
+      ""
+    ],
+    [
+      95,
+      "class ShiftSlot(models.TextChoices):"
+    ],
+    [
+      96,
+      "    MORNING = \"morning\", \"صبح\""
+    ],
+    [
+      97,
+      "    LUNCH = \"lunch\", \"ظهر\""
+    ],
+    [
+      98,
+      "    DINNER = \"dinner\", \"شام\""
+    ],
+    [
+      99,
+      ""
+    ],
+    [
+      100,
+      ""
+    ],
+    [
+      101,
+      "class SubscriptionStatus(models.TextChoices):"
+    ],
+    [
+      102,
+      "    ACTIVE = \"active\", \"فعال\""
+    ],
+    [
+      103,
+      "    PAUSED = \"paused\", \"متوقف\""
+    ],
+    [
+      104,
+      "    CANCELLED = \"cancelled\", \"لغو شده\""
+    ],
+    [
+      105,
+      ""
+    ],
+    [
+      106,
+      ""
+    ],
+    [
+      107,
+      "class SettlementKind(models.TextChoices):"
+    ],
+    [
+      108,
+      "    MERCHANT = \"merchant\", \"تسویه فروشنده\""
+    ],
+    [
+      109,
+      "    COURIER = \"courier\", \"پرداخت کرایه پیک\""
+    ],
+    [
+      110,
+      ""
+    ],
+    [
+      111,
+      ""
+    ],
+    [
+      112,
+      "class SettlementStatus(models.TextChoices):"
+    ],
+    [
+      113,
+      "    PENDING = \"pending\", \"در انتظار پرداخت\""
+    ],
+    [
+      114,
+      "    BATCHED = \"batched\", \"قرارگرفته در بسته پرداخت\""
+    ],
+    [
+      115,
+      "    PAID = \"paid\", \"پرداخت‌شده\""
+    ],
+    [
+      116,
+      "    CANCELLED = \"cancelled\", \"لغو شده\""
+    ],
+    [
+      117,
+      ""
+    ],
+    [
+      118,
+      ""
+    ],
+    [
+      119,
+      "class LedgerDirection(models.TextChoices):"
+    ],
+    [
+      120,
+      "    DEBIT = \"debit\", \"بدهکار\""
+    ],
+    [
+      121,
+      "    CREDIT = \"credit\", \"بستانکار\""
+    ],
+    [
+      122,
+      ""
+    ],
+    [
+      123,
+      ""
+    ],
+    [
+      124,
+      "class PayoutBatchStatus(models.TextChoices):"
+    ],
+    [
+      125,
+      "    DRAFT = \"draft\", \"پیش‌نویس\""
+    ],
+    [
+      126,
+      "    PREPARED = \"prepared\", \"آماده بررسی\""
+    ],
+    [
+      127,
+      "    APPROVED = \"approved\", \"تأیید شده\""
+    ],
+    [
+      128,
+      "    SUBMITTED = \"submitted\", \"ارسال‌شده به بانک\""
+    ],
+    [
+      129,
+      "    PAID = \"paid\", \"پرداخت‌شده\""
+    ],
+    [
+      130,
+      "    FAILED = \"failed\", \"دارای خطا\""
+    ],
+    [
+      131,
+      "    CANCELLED = \"cancelled\", \"لغو شده\""
+    ],
+    [
+      132,
+      ""
+    ],
+    [
+      133,
+      ""
+    ],
+    [
+      134,
+      "class PayoutItemStatus(models.TextChoices):"
+    ],
+    [
+      135,
+      "    PENDING = \"pending\", \"در انتظار\""
+    ],
+    [
+      136,
+      "    PREPARED = \"prepared\", \"آماده پرداخت\""
+    ],
+    [
+      137,
+      "    SUBMITTED = \"submitted\", \"ارسال‌شده\""
+    ],
+    [
+      138,
+      "    PAID = \"paid\", \"پرداخت‌شده\""
+    ],
+    [
+      139,
+      "    FAILED = \"failed\", \"ناموفق\""
+    ],
+    [
+      140,
+      "    CANCELLED = \"cancelled\", \"لغو شده\""
+    ]
+  ],
   "api\\models.py": [
     [
       1,
@@ -2111,116 +2673,6 @@
     [
       528,
       "        return f\"{self.batch.code} · {self.settlement_id}\""
-    ]
-  ],
-  "api\\admin.py": [
-    [
-      1,
-      "from django.contrib import admin"
-    ],
-    [
-      2,
-      "from django.contrib.auth.admin import UserAdmin"
-    ],
-    [
-      3,
-      ""
-    ],
-    [
-      4,
-      "from .models import ("
-    ],
-    [
-      5,
-      "    User, Bank, PaymentAccount, Merchant, CourierProfile, Address, Product,"
-    ],
-    [
-      6,
-      "    PricingConfig, Order, OrderItem, CourierShift, Subscription, Settlement,"
-    ],
-    [
-      7,
-      "    LedgerEntry, AuditLog, Province, City, District, Neighborhood,"
-    ],
-    [
-      8,
-      "    UserBankAccount, PlatformPayoutAccount, PayoutBatch, PayoutItem,"
-    ],
-    [
-      9,
-      ")"
-    ],
-    [
-      10,
-      ""
-    ],
-    [
-      11,
-      ""
-    ],
-    [
-      12,
-      "@admin.register(User)"
-    ],
-    [
-      13,
-      "class NanrahUserAdmin(UserAdmin):"
-    ],
-    [
-      14,
-      "    fieldsets = UserAdmin.fieldsets + ((\"اطلاعات نان‌راه\", {\"fields\": (\"mobile\", \"full_name\", \"role\", \"customer_type\")}),)"
-    ],
-    [
-      15,
-      "    add_fieldsets = UserAdmin.add_fieldsets + ((\"اطلاعات نان‌راه\", {\"fields\": (\"mobile\", \"full_name\", \"role\", \"customer_type\")}),)"
-    ],
-    [
-      16,
-      "    list_display = (\"username\", \"mobile\", \"full_name\", \"role\", \"is_active\", \"is_staff\")"
-    ],
-    [
-      17,
-      "    list_filter = (\"role\", \"is_active\", \"is_staff\")"
-    ],
-    [
-      18,
-      "    search_fields = (\"username\", \"mobile\", \"full_name\")"
-    ],
-    [
-      19,
-      ""
-    ],
-    [
-      20,
-      ""
-    ],
-    [
-      21,
-      "for model in ["
-    ],
-    [
-      22,
-      "    Bank, PaymentAccount, Merchant, CourierProfile, Address, Product, PricingConfig,"
-    ],
-    [
-      23,
-      "    Order, OrderItem, CourierShift, Subscription, Settlement, LedgerEntry, AuditLog,"
-    ],
-    [
-      24,
-      "    Province, City, District, Neighborhood, UserBankAccount, PlatformPayoutAccount,"
-    ],
-    [
-      25,
-      "    PayoutBatch, PayoutItem,"
-    ],
-    [
-      26,
-      "]:"
-    ],
-    [
-      27,
-      "    admin.site.register(model)"
     ]
   ],
   "api\\serializers.py": [
@@ -5779,136 +6231,6 @@
       "        return qs"
     ]
   ],
-  "api\\urls.py": [
-    [
-      1,
-      "from django.urls import include, path"
-    ],
-    [
-      2,
-      "from rest_framework.routers import DefaultRouter"
-    ],
-    [
-      3,
-      "from .views import ("
-    ],
-    [
-      4,
-      "    DemoLoginView, LogoutView, MeView, BootstrapView, ProductViewSet, BankViewSet,"
-    ],
-    [
-      5,
-      "    PaymentAccountViewSet, AddressViewSet, OrderViewSet, CourierProfileView,"
-    ],
-    [
-      6,
-      "    CourierAdminViewSet, CourierShiftViewSet, SubscriptionViewSet, SettlementViewSet,"
-    ],
-    [
-      7,
-      "    FinanceSummaryView, PricingConfigView, LedgerEntryViewSet, health,"
-    ],
-    [
-      8,
-      ")"
-    ],
-    [
-      9,
-      ""
-    ],
-    [
-      10,
-      "router = DefaultRouter()"
-    ],
-    [
-      11,
-      "router.register(\"products\", ProductViewSet, basename=\"product\")"
-    ],
-    [
-      12,
-      "router.register(\"banks\", BankViewSet, basename=\"bank\")"
-    ],
-    [
-      13,
-      "router.register(\"payment-accounts\", PaymentAccountViewSet, basename=\"payment-account\")"
-    ],
-    [
-      14,
-      "router.register(\"addresses\", AddressViewSet, basename=\"address\")"
-    ],
-    [
-      15,
-      "router.register(\"orders\", OrderViewSet, basename=\"order\")"
-    ],
-    [
-      16,
-      "router.register(\"couriers\", CourierAdminViewSet, basename=\"courier-admin\")"
-    ],
-    [
-      17,
-      "router.register(\"shifts\", CourierShiftViewSet, basename=\"shift\")"
-    ],
-    [
-      18,
-      "router.register(\"subscriptions\", SubscriptionViewSet, basename=\"subscription\")"
-    ],
-    [
-      19,
-      "router.register(\"settlements\", SettlementViewSet, basename=\"settlement\")"
-    ],
-    [
-      20,
-      "router.register(\"ledger\", LedgerEntryViewSet, basename=\"ledger\")"
-    ],
-    [
-      21,
-      ""
-    ],
-    [
-      22,
-      "urlpatterns = ["
-    ],
-    [
-      23,
-      "    path(\"health/\", health, name=\"api-health\"),"
-    ],
-    [
-      24,
-      "    path(\"auth/login/\", DemoLoginView.as_view(), name=\"api-login\"),"
-    ],
-    [
-      25,
-      "    path(\"auth/logout/\", LogoutView.as_view(), name=\"api-logout\"),"
-    ],
-    [
-      26,
-      "    path(\"auth/me/\", MeView.as_view(), name=\"api-me\"),"
-    ],
-    [
-      27,
-      "    path(\"bootstrap/\", BootstrapView.as_view(), name=\"api-bootstrap\"),"
-    ],
-    [
-      28,
-      "    path(\"courier-profile/\", CourierProfileView.as_view(), name=\"courier-profile\"),"
-    ],
-    [
-      29,
-      "    path(\"finance/summary/\", FinanceSummaryView.as_view(), name=\"finance-summary\"),"
-    ],
-    [
-      30,
-      "    path(\"pricing/\", PricingConfigView.as_view(), name=\"pricing-config\"),"
-    ],
-    [
-      31,
-      "    path(\"\", include(router.urls)),"
-    ],
-    [
-      32,
-      "]"
-    ]
-  ],
   "api\\services.py": [
     [
       1,
@@ -6483,38 +6805,38 @@
       "    return {key: int(value) if isinstance(value, Decimal) else value for key, value in data.items()}"
     ]
   ],
-  "api\\permissions.py": [
+  "api\\urls.py": [
     [
       1,
-      "from rest_framework.permissions import BasePermission, SAFE_METHODS"
+      "from django.urls import include, path"
     ],
     [
       2,
-      "from .models import User"
+      "from rest_framework.routers import DefaultRouter"
     ],
     [
       3,
-      ""
+      "from .views import ("
     ],
     [
       4,
-      ""
+      "    DemoLoginView, LogoutView, MeView, BootstrapView, ProductViewSet, BankViewSet,"
     ],
     [
       5,
-      "class IsAuthenticatedAndActive(BasePermission):"
+      "    PaymentAccountViewSet, AddressViewSet, OrderViewSet, CourierProfileView,"
     ],
     [
       6,
-      "    def has_permission(self, request, view):"
+      "    CourierAdminViewSet, CourierShiftViewSet, SubscriptionViewSet, SettlementViewSet,"
     ],
     [
       7,
-      "        return bool(request.user and request.user.is_authenticated and request.user.is_active)"
+      "    FinanceSummaryView, PricingConfigView, LedgerEntryViewSet, health,"
     ],
     [
       8,
-      ""
+      ")"
     ],
     [
       9,
@@ -6522,75 +6844,95 @@
     ],
     [
       10,
-      "class IsAdminRole(BasePermission):"
+      "router = DefaultRouter()"
     ],
     [
       11,
-      "    def has_permission(self, request, view):"
+      "router.register(\"products\", ProductViewSet, basename=\"product\")"
     ],
     [
       12,
-      "        return bool(request.user and request.user.is_authenticated and request.user.role == User.Role.ADMIN)"
+      "router.register(\"banks\", BankViewSet, basename=\"bank\")"
     ],
     [
       13,
-      ""
+      "router.register(\"payment-accounts\", PaymentAccountViewSet, basename=\"payment-account\")"
     ],
     [
       14,
-      ""
+      "router.register(\"addresses\", AddressViewSet, basename=\"address\")"
     ],
     [
       15,
-      "class IsCustomerRole(BasePermission):"
+      "router.register(\"orders\", OrderViewSet, basename=\"order\")"
     ],
     [
       16,
-      "    def has_permission(self, request, view):"
+      "router.register(\"couriers\", CourierAdminViewSet, basename=\"courier-admin\")"
     ],
     [
       17,
-      "        return bool(request.user and request.user.is_authenticated and request.user.role == User.Role.CUSTOMER)"
+      "router.register(\"shifts\", CourierShiftViewSet, basename=\"shift\")"
     ],
     [
       18,
-      ""
+      "router.register(\"subscriptions\", SubscriptionViewSet, basename=\"subscription\")"
     ],
     [
       19,
-      ""
+      "router.register(\"settlements\", SettlementViewSet, basename=\"settlement\")"
     ],
     [
       20,
-      "class IsMerchantRole(BasePermission):"
+      "router.register(\"ledger\", LedgerEntryViewSet, basename=\"ledger\")"
     ],
     [
       21,
-      "    def has_permission(self, request, view):"
+      ""
     ],
     [
       22,
-      "        return bool(request.user and request.user.is_authenticated and request.user.role == User.Role.MERCHANT)"
+      "urlpatterns = ["
     ],
     [
       23,
-      ""
+      "    path(\"health/\", health, name=\"api-health\"),"
     ],
     [
       24,
-      ""
+      "    path(\"auth/login/\", DemoLoginView.as_view(), name=\"api-login\"),"
     ],
     [
       25,
-      "class IsCourierRole(BasePermission):"
+      "    path(\"auth/logout/\", LogoutView.as_view(), name=\"api-logout\"),"
     ],
     [
       26,
-      "    def has_permission(self, request, view):"
+      "    path(\"auth/me/\", MeView.as_view(), name=\"api-me\"),"
     ],
     [
       27,
-      "        return bool(request.user and request.user.is_authenticated and request.user.role == User.Role.COURIER)"
+      "    path(\"bootstrap/\", BootstrapView.as_view(), name=\"api-bootstrap\"),"
+    ],
+    [
+      28,
+      "    path(\"courier-profile/\", CourierProfileView.as_view(), name=\"courier-profile\"),"
+    ],
+    [
+      29,
+      "    path(\"finance/summary/\", FinanceSummaryView.as_view(), name=\"finance-summary\"),"
+    ],
+    [
+      30,
+      "    path(\"pricing/\", PricingConfigView.as_view(), name=\"pricing-config\"),"
+    ],
+    [
+      31,
+      "    path(\"\", include(router.urls)),"
+    ],
+    [
+      32,
+      "]"
     ]
   ],
   "api\\tests.py": [
@@ -6981,894 +7323,6 @@
     [
       97,
       "        self.assertIn(\"token\", response.data)"
-    ]
-  ],
-  "api\\apps.py": [
-    [
-      1,
-      "from django.apps import AppConfig"
-    ],
-    [
-      2,
-      ""
-    ],
-    [
-      3,
-      "class ApiConfig(AppConfig):"
-    ],
-    [
-      4,
-      "    default_auto_field = \"django.db.models.BigAutoField\""
-    ],
-    [
-      5,
-      "    name = \"api\""
-    ],
-    [
-      6,
-      "    verbose_name = \"API نان‌راه\""
-    ]
-  ],
-  "config\\settings.py": [
-    [
-      1,
-      "import os"
-    ],
-    [
-      2,
-      "from pathlib import Path"
-    ],
-    [
-      3,
-      ""
-    ],
-    [
-      4,
-      "BASE_DIR = Path(__file__).resolve().parent.parent"
-    ],
-    [
-      5,
-      "# Minimal .env support without an extra dependency."
-    ],
-    [
-      6,
-      "env_file = BASE_DIR / \".env\""
-    ],
-    [
-      7,
-      "if env_file.exists():"
-    ],
-    [
-      8,
-      "    for line in env_file.read_text(encoding=\"utf-8\").splitlines():"
-    ],
-    [
-      9,
-      "        line = line.strip()"
-    ],
-    [
-      10,
-      "        if line and not line.startswith(\"#\") and \"=\" in line:"
-    ],
-    [
-      11,
-      "            key, value = line.split(\"=\", 1)"
-    ],
-    [
-      12,
-      "            os.environ.setdefault(key.strip(), value.strip().strip('\"').strip(\"'\"))"
-    ],
-    [
-      13,
-      "SECRET_KEY = os.environ.get(\"DJANGO_SECRET_KEY\", \"dev-only-change-this-secret-key-for-production\")"
-    ],
-    [
-      14,
-      "DEBUG = os.environ.get(\"DJANGO_DEBUG\", \"1\") == \"1\""
-    ],
-    [
-      15,
-      "ALLOWED_HOSTS = [h.strip() for h in os.environ.get(\"DJANGO_ALLOWED_HOSTS\", \"127.0.0.1,localhost\").split(\",\") if h.strip()]"
-    ],
-    [
-      16,
-      "DEMO_OTP = os.environ.get(\"NANRAH_DEMO_OTP\", \"1234\")"
-    ],
-    [
-      17,
-      ""
-    ],
-    [
-      18,
-      "INSTALLED_APPS = ["
-    ],
-    [
-      19,
-      "    \"django.contrib.admin\","
-    ],
-    [
-      20,
-      "    \"django.contrib.auth\","
-    ],
-    [
-      21,
-      "    \"django.contrib.contenttypes\","
-    ],
-    [
-      22,
-      "    \"django.contrib.sessions\","
-    ],
-    [
-      23,
-      "    \"django.contrib.messages\","
-    ],
-    [
-      24,
-      "    \"django.contrib.staticfiles\","
-    ],
-    [
-      25,
-      "    \"rest_framework\","
-    ],
-    [
-      26,
-      "    \"rest_framework.authtoken\","
-    ],
-    [
-      27,
-      "    \"api.apps.ApiConfig\","
-    ],
-    [
-      28,
-      "]"
-    ],
-    [
-      29,
-      ""
-    ],
-    [
-      30,
-      "MIDDLEWARE = ["
-    ],
-    [
-      31,
-      "    \"django.middleware.security.SecurityMiddleware\","
-    ],
-    [
-      32,
-      "    \"django.contrib.sessions.middleware.SessionMiddleware\","
-    ],
-    [
-      33,
-      "    \"django.middleware.common.CommonMiddleware\","
-    ],
-    [
-      34,
-      "    \"django.middleware.csrf.CsrfViewMiddleware\","
-    ],
-    [
-      35,
-      "    \"django.contrib.auth.middleware.AuthenticationMiddleware\","
-    ],
-    [
-      36,
-      "    \"django.contrib.messages.middleware.MessageMiddleware\","
-    ],
-    [
-      37,
-      "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\","
-    ],
-    [
-      38,
-      "]"
-    ],
-    [
-      39,
-      ""
-    ],
-    [
-      40,
-      "ROOT_URLCONF = \"config.urls\""
-    ],
-    [
-      41,
-      "TEMPLATES = [{"
-    ],
-    [
-      42,
-      "    \"BACKEND\": \"django.template.backends.django.DjangoTemplates\","
-    ],
-    [
-      43,
-      "    \"DIRS\": [],"
-    ],
-    [
-      44,
-      "    \"APP_DIRS\": True,"
-    ],
-    [
-      45,
-      "    \"OPTIONS\": {\"context_processors\": ["
-    ],
-    [
-      46,
-      "        \"django.template.context_processors.debug\","
-    ],
-    [
-      47,
-      "        \"django.template.context_processors.request\","
-    ],
-    [
-      48,
-      "        \"django.contrib.auth.context_processors.auth\","
-    ],
-    [
-      49,
-      "        \"django.contrib.messages.context_processors.messages\","
-    ],
-    [
-      50,
-      "    ]},"
-    ],
-    [
-      51,
-      "}]"
-    ],
-    [
-      52,
-      "WSGI_APPLICATION = \"config.wsgi.application\""
-    ],
-    [
-      53,
-      "ASGI_APPLICATION = \"config.asgi.application\""
-    ],
-    [
-      54,
-      ""
-    ],
-    [
-      55,
-      "DATABASES = {"
-    ],
-    [
-      56,
-      "    \"default\": {"
-    ],
-    [
-      57,
-      "        \"ENGINE\": \"django.db.backends.sqlite3\","
-    ],
-    [
-      58,
-      "        \"NAME\": os.environ.get(\"NANRAH_DB_NAME\", str(BASE_DIR / \"db.sqlite3\")),"
-    ],
-    [
-      59,
-      "        \"OPTIONS\": {\"timeout\": 20},"
-    ],
-    [
-      60,
-      "    }"
-    ],
-    [
-      61,
-      "}"
-    ],
-    [
-      62,
-      ""
-    ],
-    [
-      63,
-      "AUTH_USER_MODEL = \"api.User\""
-    ],
-    [
-      64,
-      "AUTH_PASSWORD_VALIDATORS = []"
-    ],
-    [
-      65,
-      "LANGUAGE_CODE = \"fa-ir\""
-    ],
-    [
-      66,
-      "TIME_ZONE = \"Asia/Tehran\""
-    ],
-    [
-      67,
-      "USE_I18N = True"
-    ],
-    [
-      68,
-      "USE_TZ = True"
-    ],
-    [
-      69,
-      ""
-    ],
-    [
-      70,
-      "STATIC_URL = \"/static/\""
-    ],
-    [
-      71,
-      "STATIC_ROOT = BASE_DIR / \"staticfiles\""
-    ],
-    [
-      72,
-      "DEFAULT_AUTO_FIELD = \"django.db.models.BigAutoField\""
-    ],
-    [
-      73,
-      ""
-    ],
-    [
-      74,
-      "REST_FRAMEWORK = {"
-    ],
-    [
-      75,
-      "    \"DEFAULT_AUTHENTICATION_CLASSES\": ["
-    ],
-    [
-      76,
-      "        \"rest_framework.authentication.TokenAuthentication\","
-    ],
-    [
-      77,
-      "        \"rest_framework.authentication.SessionAuthentication\","
-    ],
-    [
-      78,
-      "    ],"
-    ],
-    [
-      79,
-      "    \"DEFAULT_PERMISSION_CLASSES\": [\"rest_framework.permissions.IsAuthenticated\"],"
-    ],
-    [
-      80,
-      "    \"DEFAULT_RENDERER_CLASSES\": ["
-    ],
-    [
-      81,
-      "        \"rest_framework.renderers.JSONRenderer\","
-    ],
-    [
-      82,
-      "        \"rest_framework.renderers.BrowsableAPIRenderer\","
-    ],
-    [
-      83,
-      "    ],"
-    ],
-    [
-      84,
-      "    \"DEFAULT_PAGINATION_CLASS\": \"rest_framework.pagination.PageNumberPagination\","
-    ],
-    [
-      85,
-      "    \"PAGE_SIZE\": 50,"
-    ],
-    [
-      86,
-      "}"
-    ],
-    [
-      87,
-      ""
-    ],
-    [
-      88,
-      "# HTTPS/security headers should be configured by the production reverse proxy."
-    ],
-    [
-      89,
-      "SESSION_COOKIE_HTTPONLY = True"
-    ],
-    [
-      90,
-      "CSRF_COOKIE_HTTPONLY = False"
-    ],
-    [
-      91,
-      "SECURE_CONTENT_TYPE_NOSNIFF = True"
-    ],
-    [
-      92,
-      "X_FRAME_OPTIONS = \"DENY\""
-    ]
-  ],
-  "api\\management\\commands\\seed_demo.py": [
-    [
-      1,
-      "from decimal import Decimal"
-    ],
-    [
-      2,
-      "from django.core.management.base import BaseCommand"
-    ],
-    [
-      3,
-      "from django.db import transaction"
-    ],
-    [
-      4,
-      "from api.models import User, Bank, PaymentAccount, Merchant, CourierProfile, Address, Product, PricingConfig, CourierShift"
-    ],
-    [
-      5,
-      ""
-    ],
-    [
-      6,
-      ""
-    ],
-    [
-      7,
-      "class Command(BaseCommand):"
-    ],
-    [
-      8,
-      "    help = \"ایجاد داده‌های نمایشی نان‌راه (کاربران، بانک‌ها، نانوایی‌ها و محصولات)\""
-    ],
-    [
-      9,
-      ""
-    ],
-    [
-      10,
-      "    @transaction.atomic"
-    ],
-    [
-      11,
-      "    def handle(self, *args, **options):"
-    ],
-    [
-      12,
-      "        bank_data = [\"بانک ملت\", \"بانک ملی\", \"بانک سامان\", \"بانک تجارت\", \"بانک پاسارگاد\"]"
-    ],
-    [
-      13,
-      "        banks = {name: Bank.objects.get_or_create(name=name)[0] for name in bank_data}"
-    ],
-    [
-      14,
-      ""
-    ],
-    [
-      15,
-      "        users = ["
-    ],
-    [
-      16,
-      "            (\"09121234567\", \"مریم رضایی\", User.Role.CUSTOMER),"
-    ],
-    [
-      17,
-      "            (\"09120000002\", \"نانوایی بهار\", User.Role.MERCHANT),"
-    ],
-    [
-      18,
-      "            (\"09120000003\", \"علی کریمی\", User.Role.COURIER),"
-    ],
-    [
-      19,
-      "            (\"09120000004\", \"مدیر نان‌راه\", User.Role.ADMIN),"
-    ],
-    [
-      20,
-      "            (\"09120000006\", \"مهسا احمدی\", User.Role.COURIER),"
-    ],
-    [
-      21,
-      "        ]"
-    ],
-    [
-      22,
-      "        saved = {}"
-    ],
-    [
-      23,
-      "        for mobile, name, role in users:"
-    ],
-    [
-      24,
-      "            user, created = User.objects.get_or_create(mobile=mobile, defaults={"
-    ],
-    [
-      25,
-      "                \"username\": mobile, \"full_name\": name, \"role\": role, \"is_active\": True,"
-    ],
-    [
-      26,
-      "            })"
-    ],
-    [
-      27,
-      "            if created:"
-    ],
-    [
-      28,
-      "                user.set_unusable_password()"
-    ],
-    [
-      29,
-      "                user.save(update_fields=[\"password\"])"
-    ],
-    [
-      30,
-      "            saved[mobile] = user"
-    ],
-    [
-      31,
-      ""
-    ],
-    [
-      32,
-      "        merchant, _ = Merchant.objects.get_or_create(owner=saved[\"09120000002\"], defaults={"
-    ],
-    [
-      33,
-      "            \"name\": \"نانوایی بهار\", \"city\": \"تهران\", \"address\": \"تهران، خیابان ولیعصر\", \"is_platform_owned\": False,"
-    ],
-    [
-      34,
-      "        })"
-    ],
-    [
-      35,
-      "        owned_user, _ = User.objects.get_or_create(mobile=\"09120000007\", defaults={"
-    ],
-    [
-      36,
-      "            \"username\": \"09120000007\", \"full_name\": \"فروشگاه نان‌راه\", \"role\": User.Role.MERCHANT,"
-    ],
-    [
-      37,
-      "        })"
-    ],
-    [
-      38,
-      "        if not owned_user.has_usable_password():"
-    ],
-    [
-      39,
-      "            owned_user.set_unusable_password(); owned_user.save()"
-    ],
-    [
-      40,
-      "        owned_merchant, _ = Merchant.objects.get_or_create(owner=owned_user, defaults={"
-    ],
-    [
-      41,
-      "            \"name\": \"فروشگاه نان‌راه\", \"city\": \"تهران\", \"address\": \"مرکز توزیع نان‌راه\", \"is_platform_owned\": True,"
-    ],
-    [
-      42,
-      "        })"
-    ],
-    [
-      43,
-      ""
-    ],
-    [
-      44,
-      "        PaymentAccount.objects.get_or_create(bank=banks[\"بانک ملت\"], card_masked=\"6104-33**-****-7821\", defaults={"
-    ],
-    [
-      45,
-      "            \"title\": \"حساب دریافت نان‌راه\", \"owner_name\": \"شرکت نان‌راه\","
-    ],
-    [
-      46,
-      "        })"
-    ],
-    [
-      47,
-      "        PaymentAccount.objects.get_or_create(bank=banks[\"بانک سامان\"], card_masked=\"6219-86**-****-9034\", defaults={"
-    ],
-    [
-      48,
-      "            \"title\": \"حساب دوم نان‌راه\", \"owner_name\": \"شرکت نان‌راه\","
-    ],
-    [
-      49,
-      "        })"
-    ],
-    [
-      50,
-      ""
-    ],
-    [
-      51,
-      "        courier, _ = CourierProfile.objects.get_or_create(user=saved[\"09120000003\"], defaults={"
-    ],
-    [
-      52,
-      "            \"city\": \"تهران\", \"approval_status\": CourierProfile.Approval.APPROVED,"
-    ],
-    [
-      53,
-      "            \"pos_bank\": banks[\"بانک ملت\"], \"vehicle_type\": \"موتورسیکلت\","
-    ],
-    [
-      54,
-      "        })"
-    ],
-    [
-      55,
-      "        pending, _ = CourierProfile.objects.get_or_create(user=saved[\"09120000006\"], defaults={"
-    ],
-    [
-      56,
-      "            \"city\": \"تهران\", \"approval_status\": CourierProfile.Approval.PENDING,"
-    ],
-    [
-      57,
-      "            \"pos_bank\": banks[\"بانک سامان\"], \"vehicle_type\": \"موتورسیکلت\","
-    ],
-    [
-      58,
-      "        })"
-    ],
-    [
-      59,
-      "        CourierShift.objects.get_or_create(courier=courier, defaults={"
-    ],
-    [
-      60,
-      "            \"days\": [\"saturday\", \"sunday\", \"monday\", \"tuesday\", \"wednesday\", \"thursday\", \"friday\"],"
-    ],
-    [
-      61,
-      "            \"slots\": [\"morning\", \"lunch\", \"dinner\"], \"accepts_immediate\": True, \"is_active\": True,"
-    ],
-    [
-      62,
-      "        })"
-    ],
-    [
-      63,
-      ""
-    ],
-    [
-      64,
-      "        Address.objects.get_or_create(user=saved[\"09121234567\"], title=\"خانه\", defaults={"
-    ],
-    [
-      65,
-      "            \"city\": \"تهران\", \"address_line\": \"خیابان ولیعصر، بالاتر از پارک ساعی، کوچه سرو، پلاک ۲۴\","
-    ],
-    [
-      66,
-      "            \"details\": \"طبقه سوم، واحد ۶\", \"is_default\": True,"
-    ],
-    [
-      67,
-      "        })"
-    ],
-    [
-      68,
-      "        Address.objects.get_or_create(user=saved[\"09121234567\"], title=\"محل کار\", defaults={"
-    ],
-    [
-      69,
-      "            \"city\": \"تهران\", \"address_line\": \"خیابان مطهری، خیابان مفتح، پلاک ۱۱۸\","
-    ],
-    [
-      70,
-      "            \"details\": \"تحویل به پذیرش\", \"is_default\": False,"
-    ],
-    [
-      71,
-      "        })"
-    ],
-    [
-      72,
-      ""
-    ],
-    [
-      73,
-      "        products = ["
-    ],
-    [
-      74,
-      "            (merchant, \"نان سنگک سنتی\", \"سنتی\", 42000, 25500, \"marketplace\", 8.5, \"https://images.unsplash.com/photo-1585478259715-876acc5be8eb?auto=format&fit=crop&w=900&q=82\", \"عدد\", \"حدود ۵۰۰ گرم\"),"
-    ],
-    [
-      75,
-      "            (merchant, \"نان بربری کنجدی\", \"سنتی\", 35000, 20500, \"marketplace\", 8.5, \"https://images.unsplash.com/photo-1608198093002-ad4e005484df?auto=format&fit=crop&w=900&q=82\", \"عدد\", \"حدود ۴۲۰ گرم\"),"
-    ],
-    [
-      76,
-      "            (merchant, \"نان تافتون\", \"سنتی\", 19000, 10500, \"marketplace\", 8.5, \"https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=900&q=82\", \"عدد\", \"حدود ۲۲۰ گرم\"),"
-    ],
-    [
-      77,
-      "            (owned_merchant, \"نان تست سبوس‌دار\", \"فانتزی\", 89000, 47000, \"owned\", 0, \"https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&w=900&q=82\", \"بسته\", \"۶۰۰ گرم\"),"
-    ],
-    [
-      78,
-      "            (owned_merchant, \"نان جو و تخمه\", \"تخصصی\", 76000, 39500, \"owned\", 0, \"https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=82\", \"بسته\", \"۴۵۰ گرم\"),"
-    ],
-    [
-      79,
-      "            (merchant, \"کراسان کره‌ای\", \"فانتزی\", 65000, 37000, \"marketplace\", 10, \"https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=82\", \"عدد\", \"حدود ۹۰ گرم\"),"
-    ],
-    [
-      80,
-      "        ]"
-    ],
-    [
-      81,
-      "        for m, name, category, price, cost, mode, commission, image, unit, weight in products:"
-    ],
-    [
-      82,
-      "            Product.objects.get_or_create(merchant=m, name=name, defaults={"
-    ],
-    [
-      83,
-      "                \"category\": category, \"price\": Decimal(price), \"cost\": Decimal(cost),"
-    ],
-    [
-      84,
-      "                \"sales_mode\": mode, \"commission_rate\": Decimal(str(commission)),"
-    ],
-    [
-      85,
-      "                \"image_url\": image, \"unit\": unit, \"weight_label\": weight,"
-    ],
-    [
-      86,
-      "                \"description\": \"پخت تازه با مشخصات و قیمت نمونه برای آزمایش فرایند سفارش.\","
-    ],
-    [
-      87,
-      "                \"is_available\": True,"
-    ],
-    [
-      88,
-      "            })"
-    ],
-    [
-      89,
-      ""
-    ],
-    [
-      90,
-      "        PricingConfig.current()"
-    ],
-    [
-      91,
-      "        self.stdout.write(self.style.SUCCESS(\"داده‌های نمونه نان‌راه بررسی و موارد مفقود ایجاد شدند.\"))"
-    ],
-    [
-      92,
-      "        self.stdout.write(\"کد ورود نمایشی: 1234\")"
-    ],
-    [
-      93,
-      "        self.stdout.write(\"مشتری: 09121234567 | فروشنده: 09120000002 | پیک تأییدشده: 09120000003 | مدیریت: 09120000004 | پیک در انتظار: 09120000006\")"
-    ]
-  ],
-  "api\\management\\commands\\load_locations.py": [
-    [
-      1,
-      "\"\"\"Load province and city reference data idempotently.\"\"\""
-    ],
-    [
-      2,
-      "from django.core.management.base import BaseCommand"
-    ],
-    [
-      3,
-      "from django.db import transaction"
-    ],
-    [
-      4,
-      ""
-    ],
-    [
-      5,
-      "from api.location_data import PROVINCE_CITIES, PROVINCE_NAMES"
-    ],
-    [
-      6,
-      "from api.models import City, Province"
-    ],
-    [
-      7,
-      ""
-    ],
-    [
-      8,
-      ""
-    ],
-    [
-      9,
-      "class Command(BaseCommand):"
-    ],
-    [
-      10,
-      "    help = \"Import the province/city reference list from version146.json.\""
-    ],
-    [
-      11,
-      ""
-    ],
-    [
-      12,
-      "    @transaction.atomic"
-    ],
-    [
-      13,
-      "    def handle(self, *args, **options):"
-    ],
-    [
-      14,
-      "        province_count = 0"
-    ],
-    [
-      15,
-      "        city_count = 0"
-    ],
-    [
-      16,
-      "        for province_name in PROVINCE_NAMES:"
-    ],
-    [
-      17,
-      "            province, _ = Province.objects.get_or_create(name=province_name)"
-    ],
-    [
-      18,
-      "            province_count += 1"
-    ],
-    [
-      19,
-      "            for raw_city_name in PROVINCE_CITIES.get(province_name, []):"
-    ],
-    [
-      20,
-      "                city_name = raw_city_name.strip()"
-    ],
-    [
-      21,
-      "                if not city_name:"
-    ],
-    [
-      22,
-      "                    continue"
-    ],
-    [
-      23,
-      "                City.objects.get_or_create(province=province, name=city_name)"
-    ],
-    [
-      24,
-      "                city_count += 1"
-    ],
-    [
-      25,
-      "        self.stdout.write("
-    ],
-    [
-      26,
-      "            self.style.SUCCESS("
-    ],
-    [
-      27,
-      "                f\"استان‌های مرجع: {province_count} | شهرهای مرجع: {city_count}\""
-    ],
-    [
-      28,
-      "            )"
-    ],
-    [
-      29,
-      "        )"
     ]
   ]
 }
