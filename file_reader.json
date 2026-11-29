@@ -1,20 +1,5930 @@
 {
-  "run.bat": [
+  "api\\models.py": [
     [
       1,
-      "@echo off"
+      "from decimal import Decimal"
     ],
     [
       2,
-      "setlocal"
+      "import uuid"
     ],
     [
       3,
-      "chcp 65001 >nul"
+      "from django.conf import settings"
     ],
     [
       4,
-      "cd /d %~dp0"
+      "from django.contrib.auth.models import AbstractUser"
+    ],
+    [
+      5,
+      "from django.core.validators import MinValueValidator, MaxValueValidator"
+    ],
+    [
+      6,
+      "from django.db import models"
+    ],
+    [
+      7,
+      "from django.utils import timezone"
+    ],
+    [
+      8,
+      ""
+    ],
+    [
+      9,
+      "from .choices import ("
+    ],
+    [
+      10,
+      "    BreadType, CourierApproval, CourierAvailability, CustomerType, LedgerDirection,"
+    ],
+    [
+      11,
+      "    MerchantType, OrderDeliveryType, OrderPaymentMethod, OrderPaymentStatus,"
+    ],
+    [
+      12,
+      "    OrderStatus, PayoutBatchStatus, PayoutItemStatus, ProductSalesMode,"
+    ],
+    [
+      13,
+      "    SettlementKind, SettlementStatus, ShiftDay, ShiftSlot, SubscriptionStatus, UserRole,"
+    ],
+    [
+      14,
+      ")"
+    ],
+    [
+      15,
+      "from .validators import ("
+    ],
+    [
+      16,
+      "    normalize_iranian_digits, normalize_iranian_iban,"
+    ],
+    [
+      17,
+      "    validate_iranian_card_number, validate_iranian_iban,"
+    ],
+    [
+      18,
+      ")"
+    ],
+    [
+      19,
+      ""
+    ],
+    [
+      20,
+      ""
+    ],
+    [
+      21,
+      "class User(AbstractUser):"
+    ],
+    [
+      22,
+      "    Role = UserRole"
+    ],
+    [
+      23,
+      ""
+    ],
+    [
+      24,
+      "    mobile = models.CharField(max_length=16, unique=True, db_index=True)"
+    ],
+    [
+      25,
+      "    full_name = models.CharField(max_length=160, blank=True)"
+    ],
+    [
+      26,
+      "    role = models.CharField(max_length=16, choices=Role.choices, default=Role.CUSTOMER)"
+    ],
+    [
+      27,
+      "    customer_type = models.CharField("
+    ],
+    [
+      28,
+      "        max_length=20, choices=CustomerType.choices,"
+    ],
+    [
+      29,
+      "        default=CustomerType.INDIVIDUAL, blank=True,"
+    ],
+    [
+      30,
+      "    )"
+    ],
+    [
+      31,
+      "    REQUIRED_FIELDS = [\"mobile\"]"
+    ],
+    [
+      32,
+      ""
+    ],
+    [
+      33,
+      "    def __str__(self):"
+    ],
+    [
+      34,
+      "        return self.full_name or self.mobile or self.username"
+    ],
+    [
+      35,
+      ""
+    ],
+    [
+      36,
+      ""
+    ],
+    [
+      37,
+      "class Bank(models.Model):"
+    ],
+    [
+      38,
+      "    name = models.CharField(max_length=80, unique=True)"
+    ],
+    [
+      39,
+      "    is_active = models.BooleanField(default=True)"
+    ],
+    [
+      40,
+      ""
+    ],
+    [
+      41,
+      "    class Meta:"
+    ],
+    [
+      42,
+      "        ordering = [\"name\"]"
+    ],
+    [
+      43,
+      ""
+    ],
+    [
+      44,
+      "    def __str__(self):"
+    ],
+    [
+      45,
+      "        return self.name"
+    ],
+    [
+      46,
+      ""
+    ],
+    [
+      47,
+      ""
+    ],
+    [
+      48,
+      "class PaymentAccount(models.Model):"
+    ],
+    [
+      49,
+      "    bank = models.ForeignKey(Bank, on_delete=models.PROTECT, related_name=\"payment_accounts\")"
+    ],
+    [
+      50,
+      "    title = models.CharField(max_length=100, default=\"حساب دریافت نان‌راه\")"
+    ],
+    [
+      51,
+      "    card_masked = models.CharField(max_length=32)"
+    ],
+    [
+      52,
+      "    owner_name = models.CharField(max_length=120)"
+    ],
+    [
+      53,
+      "    is_active = models.BooleanField(default=True)"
+    ],
+    [
+      54,
+      ""
+    ],
+    [
+      55,
+      "    def __str__(self):"
+    ],
+    [
+      56,
+      "        return f\"{self.bank.name} · {self.card_masked}\""
+    ],
+    [
+      57,
+      ""
+    ],
+    [
+      58,
+      ""
+    ],
+    [
+      59,
+      "class Merchant(models.Model):"
+    ],
+    [
+      60,
+      "    owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name=\"merchant\")"
+    ],
+    [
+      61,
+      "    name = models.CharField(max_length=160)"
+    ],
+    [
+      62,
+      "    city = models.CharField(max_length=80, default=\"تهران\")"
+    ],
+    [
+      63,
+      "    province = models.ForeignKey(\"Province\", null=True, blank=True, on_delete=models.PROTECT, related_name=\"merchants\")"
+    ],
+    [
+      64,
+      "    city_ref = models.ForeignKey(\"City\", null=True, blank=True, on_delete=models.PROTECT, related_name=\"merchants\")"
+    ],
+    [
+      65,
+      "    merchant_type = models.CharField(max_length=16, choices=MerchantType.choices, default=MerchantType.PRIVATE)"
+    ],
+    [
+      66,
+      "    address = models.CharField(max_length=300, blank=True)"
+    ],
+    [
+      67,
+      "    is_platform_owned = models.BooleanField(default=False)"
+    ],
+    [
+      68,
+      "    is_active = models.BooleanField(default=True)"
+    ],
+    [
+      69,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      70,
+      ""
+    ],
+    [
+      71,
+      "    def __str__(self):"
+    ],
+    [
+      72,
+      "        return self.name"
+    ],
+    [
+      73,
+      ""
+    ],
+    [
+      74,
+      ""
+    ],
+    [
+      75,
+      "class CourierProfile(models.Model):"
+    ],
+    [
+      76,
+      "    Approval = CourierApproval"
+    ],
+    [
+      77,
+      "    Availability = CourierAvailability"
+    ],
+    [
+      78,
+      ""
+    ],
+    [
+      79,
+      "    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name=\"courier_profile\")"
+    ],
+    [
+      80,
+      "    city = models.CharField(max_length=80, default=\"تهران\")"
+    ],
+    [
+      81,
+      "    province = models.ForeignKey(\"Province\", null=True, blank=True, on_delete=models.PROTECT, related_name=\"courier_profiles\")"
+    ],
+    [
+      82,
+      "    city_ref = models.ForeignKey(\"City\", null=True, blank=True, on_delete=models.PROTECT, related_name=\"courier_profiles\")"
+    ],
+    [
+      83,
+      "    availability = models.CharField(max_length=16, choices=Availability.choices, default=Availability.OFFLINE)"
+    ],
+    [
+      84,
+      "    approval_status = models.CharField(max_length=16, choices=Approval.choices, default=Approval.PENDING)"
+    ],
+    [
+      85,
+      "    pos_bank = models.ForeignKey(Bank, null=True, blank=True, on_delete=models.PROTECT, related_name=\"couriers\")"
+    ],
+    [
+      86,
+      "    vehicle_type = models.CharField(max_length=40, default=\"موتورسیکلت\")"
+    ],
+    [
+      87,
+      "    application_note = models.TextField(blank=True)"
+    ],
+    [
+      88,
+      "    approved_at = models.DateTimeField(null=True, blank=True)"
+    ],
+    [
+      89,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      90,
+      ""
+    ],
+    [
+      91,
+      "    def __str__(self):"
+    ],
+    [
+      92,
+      "        return f\"{self.user} · {self.get_approval_status_display()}\""
+    ],
+    [
+      93,
+      ""
+    ],
+    [
+      94,
+      ""
+    ],
+    [
+      95,
+      "class Address(models.Model):"
+    ],
+    [
+      96,
+      "    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name=\"addresses\")"
+    ],
+    [
+      97,
+      "    title = models.CharField(max_length=50)"
+    ],
+    [
+      98,
+      "    city = models.CharField(max_length=80, default=\"تهران\")"
+    ],
+    [
+      99,
+      "    province = models.ForeignKey(\"Province\", null=True, blank=True, on_delete=models.PROTECT, related_name=\"addresses\")"
+    ],
+    [
+      100,
+      "    city_ref = models.ForeignKey(\"City\", null=True, blank=True, on_delete=models.PROTECT, related_name=\"addresses\")"
+    ],
+    [
+      101,
+      "    district = models.ForeignKey(\"District\", null=True, blank=True, on_delete=models.PROTECT, related_name=\"addresses\")"
+    ],
+    [
+      102,
+      "    neighborhood_ref = models.ForeignKey(\"Neighborhood\", null=True, blank=True, on_delete=models.PROTECT, related_name=\"addresses\")"
+    ],
+    [
+      103,
+      "    county = models.CharField(max_length=100, blank=True)"
+    ],
+    [
+      104,
+      "    neighborhood = models.CharField(max_length=120, blank=True)"
+    ],
+    [
+      105,
+      "    main_street = models.CharField(max_length=160, blank=True)"
+    ],
+    [
+      106,
+      "    address_line = models.CharField(max_length=500)"
+    ],
+    [
+      107,
+      "    details = models.CharField(max_length=250, blank=True)"
+    ],
+    [
+      108,
+      "    is_default = models.BooleanField(default=False)"
+    ],
+    [
+      109,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      110,
+      ""
+    ],
+    [
+      111,
+      "    class Meta:"
+    ],
+    [
+      112,
+      "        ordering = [\"-is_default\", \"-created_at\"]"
+    ],
+    [
+      113,
+      ""
+    ],
+    [
+      114,
+      "    def save(self, *args, **kwargs):"
+    ],
+    [
+      115,
+      "        if self.is_default:"
+    ],
+    [
+      116,
+      "            Address.objects.filter(user=self.user, is_default=True).exclude(pk=self.pk).update(is_default=False)"
+    ],
+    [
+      117,
+      "        super().save(*args, **kwargs)"
+    ],
+    [
+      118,
+      ""
+    ],
+    [
+      119,
+      "    def __str__(self):"
+    ],
+    [
+      120,
+      "        return f\"{self.title} — {self.city}\""
+    ],
+    [
+      121,
+      ""
+    ],
+    [
+      122,
+      ""
+    ],
+    [
+      123,
+      "class Product(models.Model):"
+    ],
+    [
+      124,
+      "    SalesMode = ProductSalesMode"
+    ],
+    [
+      125,
+      ""
+    ],
+    [
+      126,
+      "    merchant = models.ForeignKey(Merchant, on_delete=models.PROTECT, related_name=\"products\")"
+    ],
+    [
+      127,
+      "    name = models.CharField(max_length=160)"
+    ],
+    [
+      128,
+      "    category = models.CharField(max_length=80, default=\"سنتی\")"
+    ],
+    [
+      129,
+      "    bread_type = models.CharField(max_length=24, choices=BreadType.choices, default=BreadType.OTHER)"
+    ],
+    [
+      130,
+      "    description = models.TextField(blank=True)"
+    ],
+    [
+      131,
+      "    image_url = models.URLField(blank=True)"
+    ],
+    [
+      132,
+      "    unit = models.CharField(max_length=30, default=\"عدد\")"
+    ],
+    [
+      133,
+      "    weight_label = models.CharField(max_length=80, blank=True)"
+    ],
+    [
+      134,
+      "    price = models.DecimalField(max_digits=12, decimal_places=0, validators=[MinValueValidator(Decimal(\"0\"))])"
+    ],
+    [
+      135,
+      "    cost = models.DecimalField(max_digits=12, decimal_places=0, validators=[MinValueValidator(Decimal(\"0\"))])"
+    ],
+    [
+      136,
+      "    sales_mode = models.CharField(max_length=16, choices=SalesMode.choices, default=SalesMode.MARKETPLACE)"
+    ],
+    [
+      137,
+      "    commission_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal(\"8.50\"), validators=[MinValueValidator(0), MaxValueValidator(50)])"
+    ],
+    [
+      138,
+      "    is_available = models.BooleanField(default=True)"
+    ],
+    [
+      139,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      140,
+      ""
+    ],
+    [
+      141,
+      "    class Meta:"
+    ],
+    [
+      142,
+      "        ordering = [\"category\", \"name\"]"
+    ],
+    [
+      143,
+      ""
+    ],
+    [
+      144,
+      "    def __str__(self):"
+    ],
+    [
+      145,
+      "        return self.name"
+    ],
+    [
+      146,
+      ""
+    ],
+    [
+      147,
+      ""
+    ],
+    [
+      148,
+      "class PricingConfig(models.Model):"
+    ],
+    [
+      149,
+      "    commission_default = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal(\"8.50\"), validators=[MinValueValidator(0), MaxValueValidator(50)])"
+    ],
+    [
+      150,
+      "    service_fee = models.DecimalField(max_digits=12, decimal_places=0, default=Decimal(\"8000\"), validators=[MinValueValidator(Decimal(\"0\"))])"
+    ],
+    [
+      151,
+      "    variable_cost = models.DecimalField(max_digits=12, decimal_places=0, default=Decimal(\"4000\"), validators=[MinValueValidator(Decimal(\"0\"))])"
+    ],
+    [
+      152,
+      "    delivery_fees = models.JSONField(default=dict)"
+    ],
+    [
+      153,
+      "    courier_fares = models.JSONField(default=dict)"
+    ],
+    [
+      154,
+      "    updated_at = models.DateTimeField(auto_now=True)"
+    ],
+    [
+      155,
+      ""
+    ],
+    [
+      156,
+      "    @classmethod"
+    ],
+    [
+      157,
+      "    def current(cls):"
+    ],
+    [
+      158,
+      "        config, _ = cls.objects.get_or_create("
+    ],
+    [
+      159,
+      "            pk=1,"
+    ],
+    [
+      160,
+      "            defaults={"
+    ],
+    [
+      161,
+      "                \"delivery_fees\": {\"immediate\": 45000, \"morning\": 35000, \"lunch\": 35000, \"dinner\": 39000},"
+    ],
+    [
+      162,
+      "                \"courier_fares\": {\"immediate\": 35000, \"morning\": 27000, \"lunch\": 27000, \"dinner\": 30000},"
+    ],
+    [
+      163,
+      "            },"
+    ],
+    [
+      164,
+      "        )"
+    ],
+    [
+      165,
+      "        return config"
+    ],
+    [
+      166,
+      ""
+    ],
+    [
+      167,
+      ""
+    ],
+    [
+      168,
+      "class Order(models.Model):"
+    ],
+    [
+      169,
+      "    DeliveryType = OrderDeliveryType"
+    ],
+    [
+      170,
+      "    PaymentMethod = OrderPaymentMethod"
+    ],
+    [
+      171,
+      "    Status = OrderStatus"
+    ],
+    [
+      172,
+      "    PaymentStatus = OrderPaymentStatus"
+    ],
+    [
+      173,
+      ""
+    ],
+    [
+      174,
+      "    code = models.CharField(max_length=24, unique=True, editable=False)"
+    ],
+    [
+      175,
+      "    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name=\"orders\")"
+    ],
+    [
+      176,
+      "    merchant = models.ForeignKey(Merchant, on_delete=models.PROTECT, related_name=\"orders\")"
+    ],
+    [
+      177,
+      "    courier = models.ForeignKey(CourierProfile, null=True, blank=True, on_delete=models.PROTECT, related_name=\"orders\")"
+    ],
+    [
+      178,
+      "    address = models.ForeignKey(Address, null=True, blank=True, on_delete=models.SET_NULL, related_name=\"orders\")"
+    ],
+    [
+      179,
+      "    address_snapshot = models.CharField(max_length=700)"
+    ],
+    [
+      180,
+      "    delivery_type = models.CharField(max_length=16, choices=DeliveryType.choices, default=DeliveryType.LUNCH)"
+    ],
+    [
+      181,
+      "    scheduled_for = models.DateTimeField(null=True, blank=True)"
+    ],
+    [
+      182,
+      "    delivery_window = models.CharField(max_length=80, blank=True)"
+    ],
+    [
+      183,
+      "    payment_method = models.CharField(max_length=16, choices=PaymentMethod.choices, default=PaymentMethod.CASH)"
+    ],
+    [
+      184,
+      "    payment_status = models.CharField(max_length=16, choices=PaymentStatus.choices, default=PaymentStatus.PENDING)"
+    ],
+    [
+      185,
+      "    payment_reference = models.CharField(max_length=100, blank=True)"
+    ],
+    [
+      186,
+      "    payment_account = models.ForeignKey(PaymentAccount, null=True, blank=True, on_delete=models.PROTECT)"
+    ],
+    [
+      187,
+      "    payment_bank_snapshot = models.CharField(max_length=80, blank=True)"
+    ],
+    [
+      188,
+      "    courier_pos_bank_snapshot = models.CharField(max_length=80, blank=True)"
+    ],
+    [
+      189,
+      "    customer_note = models.TextField(blank=True)"
+    ],
+    [
+      190,
+      ""
+    ],
+    [
+      191,
+      "    items_total = models.DecimalField(max_digits=14, decimal_places=0, default=0)"
+    ],
+    [
+      192,
+      "    marketplace_total = models.DecimalField(max_digits=14, decimal_places=0, default=0)"
+    ],
+    [
+      193,
+      "    owned_total = models.DecimalField(max_digits=14, decimal_places=0, default=0)"
+    ],
+    [
+      194,
+      "    commission_amount = models.DecimalField(max_digits=14, decimal_places=0, default=0)"
+    ],
+    [
+      195,
+      "    merchant_payable = models.DecimalField(max_digits=14, decimal_places=0, default=0)"
+    ],
+    [
+      196,
+      "    owned_cogs = models.DecimalField(max_digits=14, decimal_places=0, default=0)"
+    ],
+    [
+      197,
+      "    marketplace_vendor_cost_info = models.DecimalField(max_digits=14, decimal_places=0, default=0)"
+    ],
+    [
+      198,
+      "    delivery_fee = models.DecimalField(max_digits=12, decimal_places=0, default=0)"
+    ],
+    [
+      199,
+      "    courier_fare = models.DecimalField(max_digits=12, decimal_places=0, default=0)"
+    ],
+    [
+      200,
+      "    service_fee = models.DecimalField(max_digits=12, decimal_places=0, default=0)"
+    ],
+    [
+      201,
+      "    variable_cost = models.DecimalField(max_digits=12, decimal_places=0, default=0)"
+    ],
+    [
+      202,
+      "    grand_total = models.DecimalField(max_digits=14, decimal_places=0, default=0)"
+    ],
+    [
+      203,
+      ""
+    ],
+    [
+      204,
+      "    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)"
+    ],
+    [
+      205,
+      "    cash_collected = models.BooleanField(default=False)"
+    ],
+    [
+      206,
+      "    cash_remitted = models.BooleanField(default=False)"
+    ],
+    [
+      207,
+      "    finance_posted_at = models.DateTimeField(null=True, blank=True)"
+    ],
+    [
+      208,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      209,
+      "    updated_at = models.DateTimeField(auto_now=True)"
+    ],
+    [
+      210,
+      ""
+    ],
+    [
+      211,
+      "    class Meta:"
+    ],
+    [
+      212,
+      "        ordering = [\"-created_at\"]"
+    ],
+    [
+      213,
+      ""
+    ],
+    [
+      214,
+      "    def save(self, *args, **kwargs):"
+    ],
+    [
+      215,
+      "        if not self.code:"
+    ],
+    [
+      216,
+      "            self.code = f\"NR-{uuid.uuid4().hex[:8].upper()}\""
+    ],
+    [
+      217,
+      "        super().save(*args, **kwargs)"
+    ],
+    [
+      218,
+      ""
+    ],
+    [
+      219,
+      "    def __str__(self):"
+    ],
+    [
+      220,
+      "        return self.code"
+    ],
+    [
+      221,
+      ""
+    ],
+    [
+      222,
+      ""
+    ],
+    [
+      223,
+      "class OrderItem(models.Model):"
+    ],
+    [
+      224,
+      "    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name=\"items\")"
+    ],
+    [
+      225,
+      "    product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name=\"order_items\")"
+    ],
+    [
+      226,
+      "    name_snapshot = models.CharField(max_length=160)"
+    ],
+    [
+      227,
+      "    quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])"
+    ],
+    [
+      228,
+      "    unit_price = models.DecimalField(max_digits=12, decimal_places=0)"
+    ],
+    [
+      229,
+      "    unit_cost = models.DecimalField(max_digits=12, decimal_places=0)"
+    ],
+    [
+      230,
+      "    sales_mode = models.CharField(max_length=16, choices=Product.SalesMode.choices)"
+    ],
+    [
+      231,
+      "    commission_rate = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal(\"0\"))"
+    ],
+    [
+      232,
+      ""
+    ],
+    [
+      233,
+      "    @property"
+    ],
+    [
+      234,
+      "    def line_total(self):"
+    ],
+    [
+      235,
+      "        return self.unit_price * self.quantity"
+    ],
+    [
+      236,
+      ""
+    ],
+    [
+      237,
+      ""
+    ],
+    [
+      238,
+      "class CourierShift(models.Model):"
+    ],
+    [
+      239,
+      "    SLOT_CHOICES = ShiftSlot.choices"
+    ],
+    [
+      240,
+      "    DAY_CHOICES = ShiftDay.choices"
+    ],
+    [
+      241,
+      "    courier = models.ForeignKey(CourierProfile, on_delete=models.CASCADE, related_name=\"shifts\")"
+    ],
+    [
+      242,
+      "    days = models.JSONField(default=list)"
+    ],
+    [
+      243,
+      "    slots = models.JSONField(default=list)"
+    ],
+    [
+      244,
+      "    accepts_immediate = models.BooleanField(default=True)"
+    ],
+    [
+      245,
+      "    is_active = models.BooleanField(default=True)"
+    ],
+    [
+      246,
+      "    starts_at = models.TimeField(null=True, blank=True)"
+    ],
+    [
+      247,
+      "    ends_at = models.TimeField(null=True, blank=True)"
+    ],
+    [
+      248,
+      ""
+    ],
+    [
+      249,
+      "    class Meta:"
+    ],
+    [
+      250,
+      "        ordering = [\"courier_id\", \"id\"]"
+    ],
+    [
+      251,
+      ""
+    ],
+    [
+      252,
+      ""
+    ],
+    [
+      253,
+      "class Subscription(models.Model):"
+    ],
+    [
+      254,
+      "    Status = SubscriptionStatus"
+    ],
+    [
+      255,
+      ""
+    ],
+    [
+      256,
+      "    customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name=\"subscriptions\")"
+    ],
+    [
+      257,
+      "    product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name=\"subscriptions\")"
+    ],
+    [
+      258,
+      "    address = models.ForeignKey(Address, on_delete=models.PROTECT, related_name=\"subscriptions\")"
+    ],
+    [
+      259,
+      "    quantity = models.PositiveIntegerField(default=1, validators=[MinValueValidator(1)])"
+    ],
+    [
+      260,
+      "    days = models.JSONField(default=list)"
+    ],
+    [
+      261,
+      "    slot = models.CharField(max_length=16, choices=ShiftSlot.choices)"
+    ],
+    [
+      262,
+      "    starts_on = models.DateField(default=timezone.localdate)"
+    ],
+    [
+      263,
+      "    status = models.CharField(max_length=16, choices=Status.choices, default=Status.ACTIVE)"
+    ],
+    [
+      264,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      265,
+      ""
+    ],
+    [
+      266,
+      ""
+    ],
+    [
+      267,
+      "class Settlement(models.Model):"
+    ],
+    [
+      268,
+      "    Kind = SettlementKind"
+    ],
+    [
+      269,
+      "    Status = SettlementStatus"
+    ],
+    [
+      270,
+      ""
+    ],
+    [
+      271,
+      "    kind = models.CharField(max_length=16, choices=Kind.choices)"
+    ],
+    [
+      272,
+      "    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name=\"settlements\")"
+    ],
+    [
+      273,
+      "    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name=\"settlements\")"
+    ],
+    [
+      274,
+      "    amount = models.DecimalField(max_digits=14, decimal_places=0, validators=[MinValueValidator(Decimal(\"0\"))])"
+    ],
+    [
+      275,
+      "    status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)"
+    ],
+    [
+      276,
+      "    reference = models.CharField(max_length=100, blank=True)"
+    ],
+    [
+      277,
+      "    note = models.CharField(max_length=250, blank=True)"
+    ],
+    [
+      278,
+      "    paid_at = models.DateTimeField(null=True, blank=True)"
+    ],
+    [
+      279,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      280,
+      ""
+    ],
+    [
+      281,
+      "    class Meta:"
+    ],
+    [
+      282,
+      "        ordering = [\"-created_at\"]"
+    ],
+    [
+      283,
+      "        constraints = [models.UniqueConstraint(fields=[\"kind\", \"order\"], name=\"unique_order_settlement_kind\")]"
+    ],
+    [
+      284,
+      ""
+    ],
+    [
+      285,
+      ""
+    ],
+    [
+      286,
+      "class LedgerEntry(models.Model):"
+    ],
+    [
+      287,
+      "    Direction = LedgerDirection"
+    ],
+    [
+      288,
+      ""
+    ],
+    [
+      289,
+      "    order = models.ForeignKey(Order, on_delete=models.PROTECT, related_name=\"ledger_entries\")"
+    ],
+    [
+      290,
+      "    journal = models.CharField(max_length=20, choices=[(\"sale\", \"فروش\"), (\"cost\", \"هزینه\"), (\"collection\", \"دریافت وجه\"), (\"remittance\", \"واریز وجه نقد\")])"
+    ],
+    [
+      291,
+      "    account = models.CharField(max_length=40)"
+    ],
+    [
+      292,
+      "    direction = models.CharField(max_length=8, choices=Direction.choices)"
+    ],
+    [
+      293,
+      "    amount = models.DecimalField(max_digits=14, decimal_places=0, validators=[MinValueValidator(Decimal(\"0\"))])"
+    ],
+    [
+      294,
+      "    description = models.CharField(max_length=250, blank=True)"
+    ],
+    [
+      295,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      296,
+      ""
+    ],
+    [
+      297,
+      "    class Meta:"
+    ],
+    [
+      298,
+      "        ordering = [\"created_at\", \"id\"]"
+    ],
+    [
+      299,
+      ""
+    ],
+    [
+      300,
+      ""
+    ],
+    [
+      301,
+      "class AuditLog(models.Model):"
+    ],
+    [
+      302,
+      "    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)"
+    ],
+    [
+      303,
+      "    action = models.CharField(max_length=80)"
+    ],
+    [
+      304,
+      "    object_type = models.CharField(max_length=60)"
+    ],
+    [
+      305,
+      "    object_id = models.CharField(max_length=80)"
+    ],
+    [
+      306,
+      "    payload = models.JSONField(default=dict, blank=True)"
+    ],
+    [
+      307,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      308,
+      ""
+    ],
+    [
+      309,
+      "    class Meta:"
+    ],
+    [
+      310,
+      "        ordering = [\"-created_at\"]"
+    ],
+    [
+      311,
+      ""
+    ],
+    [
+      312,
+      ""
+    ],
+    [
+      313,
+      "class Province(models.Model):"
+    ],
+    [
+      314,
+      "    name = models.CharField(max_length=100, unique=True)"
+    ],
+    [
+      315,
+      "    is_active = models.BooleanField(default=True)"
+    ],
+    [
+      316,
+      ""
+    ],
+    [
+      317,
+      "    class Meta:"
+    ],
+    [
+      318,
+      "        ordering = [\"name\"]"
+    ],
+    [
+      319,
+      "        verbose_name = \"استان\""
+    ],
+    [
+      320,
+      "        verbose_name_plural = \"استان‌ها\""
+    ],
+    [
+      321,
+      ""
+    ],
+    [
+      322,
+      "    def __str__(self):"
+    ],
+    [
+      323,
+      "        return self.name"
+    ],
+    [
+      324,
+      ""
+    ],
+    [
+      325,
+      ""
+    ],
+    [
+      326,
+      "class City(models.Model):"
+    ],
+    [
+      327,
+      "    province = models.ForeignKey(Province, on_delete=models.PROTECT, related_name=\"cities\")"
+    ],
+    [
+      328,
+      "    name = models.CharField(max_length=120)"
+    ],
+    [
+      329,
+      "    is_active = models.BooleanField(default=True)"
+    ],
+    [
+      330,
+      ""
+    ],
+    [
+      331,
+      "    class Meta:"
+    ],
+    [
+      332,
+      "        ordering = [\"name\"]"
+    ],
+    [
+      333,
+      "        constraints = ["
+    ],
+    [
+      334,
+      "            models.UniqueConstraint(fields=[\"province\", \"name\"], name=\"unique_city_per_province\")"
+    ],
+    [
+      335,
+      "        ]"
+    ],
+    [
+      336,
+      "        verbose_name = \"شهر\""
+    ],
+    [
+      337,
+      "        verbose_name_plural = \"شهرها\""
+    ],
+    [
+      338,
+      ""
+    ],
+    [
+      339,
+      "    def __str__(self):"
+    ],
+    [
+      340,
+      "        return f\"{self.name}، {self.province.name}\""
+    ],
+    [
+      341,
+      ""
+    ],
+    [
+      342,
+      ""
+    ],
+    [
+      343,
+      "class District(models.Model):"
+    ],
+    [
+      344,
+      "    city = models.ForeignKey(City, on_delete=models.PROTECT, related_name=\"districts\")"
+    ],
+    [
+      345,
+      "    name = models.CharField(max_length=120)"
+    ],
+    [
+      346,
+      "    is_active = models.BooleanField(default=True)"
+    ],
+    [
+      347,
+      ""
+    ],
+    [
+      348,
+      "    class Meta:"
+    ],
+    [
+      349,
+      "        ordering = [\"name\"]"
+    ],
+    [
+      350,
+      "        constraints = ["
+    ],
+    [
+      351,
+      "            models.UniqueConstraint(fields=[\"city\", \"name\"], name=\"unique_district_per_city\")"
+    ],
+    [
+      352,
+      "        ]"
+    ],
+    [
+      353,
+      "        verbose_name = \"شهرستان / منطقه\""
+    ],
+    [
+      354,
+      "        verbose_name_plural = \"شهرستان‌ها / مناطق\""
+    ],
+    [
+      355,
+      ""
+    ],
+    [
+      356,
+      "    def __str__(self):"
+    ],
+    [
+      357,
+      "        return f\"{self.name}، {self.city.name}\""
+    ],
+    [
+      358,
+      ""
+    ],
+    [
+      359,
+      ""
+    ],
+    [
+      360,
+      "class Neighborhood(models.Model):"
+    ],
+    [
+      361,
+      "    district = models.ForeignKey(District, on_delete=models.PROTECT, related_name=\"neighborhoods\")"
+    ],
+    [
+      362,
+      "    name = models.CharField(max_length=120)"
+    ],
+    [
+      363,
+      "    is_active = models.BooleanField(default=True)"
+    ],
+    [
+      364,
+      ""
+    ],
+    [
+      365,
+      "    class Meta:"
+    ],
+    [
+      366,
+      "        ordering = [\"name\"]"
+    ],
+    [
+      367,
+      "        constraints = ["
+    ],
+    [
+      368,
+      "            models.UniqueConstraint(fields=[\"district\", \"name\"], name=\"unique_neighborhood_per_district\")"
+    ],
+    [
+      369,
+      "        ]"
+    ],
+    [
+      370,
+      "        verbose_name = \"محله\""
+    ],
+    [
+      371,
+      "        verbose_name_plural = \"محله‌ها\""
+    ],
+    [
+      372,
+      ""
+    ],
+    [
+      373,
+      "    def __str__(self):"
+    ],
+    [
+      374,
+      "        return f\"{self.name}، {self.district.name}\""
+    ],
+    [
+      375,
+      ""
+    ],
+    [
+      376,
+      ""
+    ],
+    [
+      377,
+      "class UserBankAccount(models.Model):"
+    ],
+    [
+      378,
+      "    \"\"\"Destination accounts owned by merchants or couriers; all valid Iranian IBANs are allowed.\"\"\""
+    ],
+    [
+      379,
+      "    user = models.ForeignKey("
+    ],
+    [
+      380,
+      "        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name=\"bank_accounts\""
+    ],
+    [
+      381,
+      "    )"
+    ],
+    [
+      382,
+      "    bank_name = models.CharField(max_length=100)"
+    ],
+    [
+      383,
+      "    account_holder = models.CharField(max_length=160)"
+    ],
+    [
+      384,
+      "    iban = models.CharField(max_length=26, validators=[validate_iranian_iban])"
+    ],
+    [
+      385,
+      "    card_number = models.CharField("
+    ],
+    [
+      386,
+      "        max_length=16, blank=True, validators=[validate_iranian_card_number]"
+    ],
+    [
+      387,
+      "    )"
+    ],
+    [
+      388,
+      "    is_primary = models.BooleanField(default=False)"
+    ],
+    [
+      389,
+      "    is_verified = models.BooleanField(default=False)"
+    ],
+    [
+      390,
+      "    is_active = models.BooleanField(default=True)"
+    ],
+    [
+      391,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      392,
+      ""
+    ],
+    [
+      393,
+      "    class Meta:"
+    ],
+    [
+      394,
+      "        ordering = [\"-is_primary\", \"-created_at\"]"
+    ],
+    [
+      395,
+      "        constraints = ["
+    ],
+    [
+      396,
+      "            models.UniqueConstraint(fields=[\"user\", \"iban\"], name=\"unique_user_iban\"),"
+    ],
+    [
+      397,
+      "            models.UniqueConstraint("
+    ],
+    [
+      398,
+      "                fields=[\"user\"], condition=models.Q(is_primary=True),"
+    ],
+    [
+      399,
+      "                name=\"one_primary_bank_account_per_user\","
+    ],
+    [
+      400,
+      "            ),"
+    ],
+    [
+      401,
+      "        ]"
+    ],
+    [
+      402,
+      "        verbose_name = \"حساب بانکی کاربر\""
+    ],
+    [
+      403,
+      "        verbose_name_plural = \"حساب‌های بانکی کاربران\""
+    ],
+    [
+      404,
+      ""
+    ],
+    [
+      405,
+      "    @property"
+    ],
+    [
+      406,
+      "    def masked_card_number(self):"
+    ],
+    [
+      407,
+      "        return f\"****-****-****-{self.card_number[-4:]}\" if self.card_number else \"\""
+    ],
+    [
+      408,
+      ""
+    ],
+    [
+      409,
+      "    def save(self, *args, **kwargs):"
+    ],
+    [
+      410,
+      "        self.iban = normalize_iranian_iban(self.iban)"
+    ],
+    [
+      411,
+      "        validate_iranian_iban(self.iban)"
+    ],
+    [
+      412,
+      "        if self.card_number:"
+    ],
+    [
+      413,
+      "            self.card_number = normalize_iranian_digits(self.card_number).replace(\" \", \"\").replace(\"-\", \"\")"
+    ],
+    [
+      414,
+      "            validate_iranian_card_number(self.card_number)"
+    ],
+    [
+      415,
+      "        if self.is_primary:"
+    ],
+    [
+      416,
+      "            UserBankAccount.objects.filter(user=self.user, is_primary=True).exclude(pk=self.pk).update(is_primary=False)"
+    ],
+    [
+      417,
+      "        super().save(*args, **kwargs)"
+    ],
+    [
+      418,
+      ""
+    ],
+    [
+      419,
+      "    def __str__(self):"
+    ],
+    [
+      420,
+      "        return f\"{self.bank_name} · {self.iban[-4:]}\""
+    ],
+    [
+      421,
+      ""
+    ],
+    [
+      422,
+      ""
+    ],
+    [
+      423,
+      "class PlatformPayoutAccount(models.Model):"
+    ],
+    [
+      424,
+      "    \"\"\"Separate source account used by the platform for outgoing group payouts.\"\"\""
+    ],
+    [
+      425,
+      "    bank_name = models.CharField(max_length=100)"
+    ],
+    [
+      426,
+      "    account_holder = models.CharField(max_length=160)"
+    ],
+    [
+      427,
+      "    iban = models.CharField(max_length=26, validators=[validate_iranian_iban])"
+    ],
+    [
+      428,
+      "    is_default = models.BooleanField(default=False)"
+    ],
+    [
+      429,
+      "    is_active = models.BooleanField(default=True)"
+    ],
+    [
+      430,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      431,
+      ""
+    ],
+    [
+      432,
+      "    class Meta:"
+    ],
+    [
+      433,
+      "        ordering = [\"-is_default\", \"bank_name\"]"
+    ],
+    [
+      434,
+      "        constraints = ["
+    ],
+    [
+      435,
+      "            models.UniqueConstraint("
+    ],
+    [
+      436,
+      "                fields=[\"is_default\"], condition=models.Q(is_default=True),"
+    ],
+    [
+      437,
+      "                name=\"one_default_platform_payout_account\","
+    ],
+    [
+      438,
+      "            )"
+    ],
+    [
+      439,
+      "        ]"
+    ],
+    [
+      440,
+      "        verbose_name = \"حساب مبدأ پرداخت نان‌راه\""
+    ],
+    [
+      441,
+      "        verbose_name_plural = \"حساب‌های مبدأ پرداخت نان‌راه\""
+    ],
+    [
+      442,
+      ""
+    ],
+    [
+      443,
+      "    def save(self, *args, **kwargs):"
+    ],
+    [
+      444,
+      "        self.iban = normalize_iranian_iban(self.iban)"
+    ],
+    [
+      445,
+      "        validate_iranian_iban(self.iban)"
+    ],
+    [
+      446,
+      "        if self.is_default:"
+    ],
+    [
+      447,
+      "            PlatformPayoutAccount.objects.filter(is_default=True).exclude(pk=self.pk).update(is_default=False)"
+    ],
+    [
+      448,
+      "        super().save(*args, **kwargs)"
+    ],
+    [
+      449,
+      ""
+    ],
+    [
+      450,
+      "    def __str__(self):"
+    ],
+    [
+      451,
+      "        return f\"{self.bank_name} · {self.iban[-4:]}\""
+    ],
+    [
+      452,
+      ""
+    ],
+    [
+      453,
+      ""
+    ],
+    [
+      454,
+      "class PayoutBatch(models.Model):"
+    ],
+    [
+      455,
+      "    \"\"\"A daily or scheduled group of outgoing transfers.\"\"\""
+    ],
+    [
+      456,
+      "    code = models.CharField(max_length=32, unique=True, blank=True)"
+    ],
+    [
+      457,
+      "    scheduled_date = models.DateField(db_index=True)"
+    ],
+    [
+      458,
+      "    source_account = models.ForeignKey("
+    ],
+    [
+      459,
+      "        PlatformPayoutAccount, null=True, blank=True, on_delete=models.PROTECT,"
+    ],
+    [
+      460,
+      "        related_name=\"payout_batches\","
+    ],
+    [
+      461,
+      "    )"
+    ],
+    [
+      462,
+      "    status = models.CharField("
+    ],
+    [
+      463,
+      "        max_length=16, choices=PayoutBatchStatus.choices, default=PayoutBatchStatus.DRAFT"
+    ],
+    [
+      464,
+      "    )"
+    ],
+    [
+      465,
+      "    total_gross_amount = models.DecimalField(max_digits=18, decimal_places=0, default=0)"
+    ],
+    [
+      466,
+      "    total_fee_amount = models.DecimalField(max_digits=18, decimal_places=0, default=0)"
+    ],
+    [
+      467,
+      "    total_net_amount = models.DecimalField(max_digits=18, decimal_places=0, default=0)"
+    ],
+    [
+      468,
+      "    item_count = models.PositiveIntegerField(default=0)"
+    ],
+    [
+      469,
+      "    output_file = models.FileField(upload_to=\"payouts/%Y/%m/\", blank=True)"
+    ],
+    [
+      470,
+      "    created_by = models.ForeignKey("
+    ],
+    [
+      471,
+      "        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,"
+    ],
+    [
+      472,
+      "        related_name=\"created_payout_batches\","
+    ],
+    [
+      473,
+      "    )"
+    ],
+    [
+      474,
+      "    approved_by = models.ForeignKey("
+    ],
+    [
+      475,
+      "        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,"
+    ],
+    [
+      476,
+      "        related_name=\"approved_payout_batches\","
+    ],
+    [
+      477,
+      "    )"
+    ],
+    [
+      478,
+      "    approved_at = models.DateTimeField(null=True, blank=True)"
+    ],
+    [
+      479,
+      "    submitted_at = models.DateTimeField(null=True, blank=True)"
+    ],
+    [
+      480,
+      "    completed_at = models.DateTimeField(null=True, blank=True)"
+    ],
+    [
+      481,
+      "    note = models.CharField(max_length=500, blank=True)"
+    ],
+    [
+      482,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      483,
+      ""
+    ],
+    [
+      484,
+      "    class Meta:"
+    ],
+    [
+      485,
+      "        ordering = [\"-scheduled_date\", \"-created_at\"]"
+    ],
+    [
+      486,
+      "        verbose_name = \"بسته پرداخت گروهی\""
+    ],
+    [
+      487,
+      "        verbose_name_plural = \"بسته‌های پرداخت گروهی\""
+    ],
+    [
+      488,
+      ""
+    ],
+    [
+      489,
+      "    def save(self, *args, **kwargs):"
+    ],
+    [
+      490,
+      "        if not self.code:"
+    ],
+    [
+      491,
+      "            self.code = f\"PAY-{uuid.uuid4().hex[:12].upper()}\""
+    ],
+    [
+      492,
+      "        super().save(*args, **kwargs)"
+    ],
+    [
+      493,
+      ""
+    ],
+    [
+      494,
+      "    def __str__(self):"
+    ],
+    [
+      495,
+      "        return self.code"
+    ],
+    [
+      496,
+      ""
+    ],
+    [
+      497,
+      ""
+    ],
+    [
+      498,
+      "class PayoutItem(models.Model):"
+    ],
+    [
+      499,
+      "    \"\"\"One immutable transfer instruction for one settlement.\"\"\""
+    ],
+    [
+      500,
+      "    batch = models.ForeignKey(PayoutBatch, on_delete=models.PROTECT, related_name=\"items\")"
+    ],
+    [
+      501,
+      "    settlement = models.OneToOneField("
+    ],
+    [
+      502,
+      "        Settlement, on_delete=models.PROTECT, related_name=\"payout_item\""
+    ],
+    [
+      503,
+      "    )"
+    ],
+    [
+      504,
+      "    recipient = models.ForeignKey("
+    ],
+    [
+      505,
+      "        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name=\"payout_items\""
+    ],
+    [
+      506,
+      "    )"
+    ],
+    [
+      507,
+      "    destination_bank_name = models.CharField(max_length=100)"
+    ],
+    [
+      508,
+      "    destination_iban_snapshot = models.CharField(max_length=26)"
+    ],
+    [
+      509,
+      "    account_holder_snapshot = models.CharField(max_length=160)"
+    ],
+    [
+      510,
+      "    gross_amount = models.DecimalField(max_digits=16, decimal_places=0)"
+    ],
+    [
+      511,
+      "    fee_amount = models.DecimalField(max_digits=16, decimal_places=0, default=0)"
+    ],
+    [
+      512,
+      "    net_amount = models.DecimalField(max_digits=16, decimal_places=0)"
+    ],
+    [
+      513,
+      "    status = models.CharField("
+    ],
+    [
+      514,
+      "        max_length=16, choices=PayoutItemStatus.choices, default=PayoutItemStatus.PENDING"
+    ],
+    [
+      515,
+      "    )"
+    ],
+    [
+      516,
+      "    idempotency_key = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)"
+    ],
+    [
+      517,
+      "    tracking_code = models.CharField(max_length=120, blank=True)"
+    ],
+    [
+      518,
+      "    failure_reason = models.CharField(max_length=500, blank=True)"
+    ],
+    [
+      519,
+      "    paid_at = models.DateTimeField(null=True, blank=True)"
+    ],
+    [
+      520,
+      "    created_at = models.DateTimeField(auto_now_add=True)"
+    ],
+    [
+      521,
+      ""
+    ],
+    [
+      522,
+      "    class Meta:"
+    ],
+    [
+      523,
+      "        ordering = [\"id\"]"
+    ],
+    [
+      524,
+      "        verbose_name = \"ردیف پرداخت گروهی\""
+    ],
+    [
+      525,
+      "        verbose_name_plural = \"ردیف‌های پرداخت گروهی\""
+    ],
+    [
+      526,
+      ""
+    ],
+    [
+      527,
+      "    def __str__(self):"
+    ],
+    [
+      528,
+      "        return f\"{self.batch.code} · {self.settlement_id}\""
+    ]
+  ],
+  "api\\admin.py": [
+    [
+      1,
+      "from django.contrib import admin"
+    ],
+    [
+      2,
+      "from django.contrib.auth.admin import UserAdmin"
+    ],
+    [
+      3,
+      ""
+    ],
+    [
+      4,
+      "from .models import ("
+    ],
+    [
+      5,
+      "    User, Bank, PaymentAccount, Merchant, CourierProfile, Address, Product,"
+    ],
+    [
+      6,
+      "    PricingConfig, Order, OrderItem, CourierShift, Subscription, Settlement,"
+    ],
+    [
+      7,
+      "    LedgerEntry, AuditLog, Province, City, District, Neighborhood,"
+    ],
+    [
+      8,
+      "    UserBankAccount, PlatformPayoutAccount, PayoutBatch, PayoutItem,"
+    ],
+    [
+      9,
+      ")"
+    ],
+    [
+      10,
+      ""
+    ],
+    [
+      11,
+      ""
+    ],
+    [
+      12,
+      "@admin.register(User)"
+    ],
+    [
+      13,
+      "class NanrahUserAdmin(UserAdmin):"
+    ],
+    [
+      14,
+      "    fieldsets = UserAdmin.fieldsets + ((\"اطلاعات نان‌راه\", {\"fields\": (\"mobile\", \"full_name\", \"role\", \"customer_type\")}),)"
+    ],
+    [
+      15,
+      "    add_fieldsets = UserAdmin.add_fieldsets + ((\"اطلاعات نان‌راه\", {\"fields\": (\"mobile\", \"full_name\", \"role\", \"customer_type\")}),)"
+    ],
+    [
+      16,
+      "    list_display = (\"username\", \"mobile\", \"full_name\", \"role\", \"is_active\", \"is_staff\")"
+    ],
+    [
+      17,
+      "    list_filter = (\"role\", \"is_active\", \"is_staff\")"
+    ],
+    [
+      18,
+      "    search_fields = (\"username\", \"mobile\", \"full_name\")"
+    ],
+    [
+      19,
+      ""
+    ],
+    [
+      20,
+      ""
+    ],
+    [
+      21,
+      "for model in ["
+    ],
+    [
+      22,
+      "    Bank, PaymentAccount, Merchant, CourierProfile, Address, Product, PricingConfig,"
+    ],
+    [
+      23,
+      "    Order, OrderItem, CourierShift, Subscription, Settlement, LedgerEntry, AuditLog,"
+    ],
+    [
+      24,
+      "    Province, City, District, Neighborhood, UserBankAccount, PlatformPayoutAccount,"
+    ],
+    [
+      25,
+      "    PayoutBatch, PayoutItem,"
+    ],
+    [
+      26,
+      "]:"
+    ],
+    [
+      27,
+      "    admin.site.register(model)"
+    ]
+  ],
+  "api\\serializers.py": [
+    [
+      1,
+      "from decimal import Decimal"
+    ],
+    [
+      2,
+      "from datetime import time"
+    ],
+    [
+      3,
+      "from django.db import transaction"
+    ],
+    [
+      4,
+      "from django.utils import timezone"
+    ],
+    [
+      5,
+      "from rest_framework import serializers"
+    ],
+    [
+      6,
+      "from .models import ("
+    ],
+    [
+      7,
+      "    User, Bank, PaymentAccount, Merchant, CourierProfile, Address, Product,"
+    ],
+    [
+      8,
+      "    Order, OrderItem, CourierShift, Subscription, Settlement, PricingConfig, LedgerEntry,"
+    ],
+    [
+      9,
+      ")"
+    ],
+    [
+      10,
+      ""
+    ],
+    [
+      11,
+      ""
+    ],
+    [
+      12,
+      "class UserSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      13,
+      "    class Meta:"
+    ],
+    [
+      14,
+      "        model = User"
+    ],
+    [
+      15,
+      "        fields = [\"id\", \"mobile\", \"full_name\", \"role\"]"
+    ],
+    [
+      16,
+      ""
+    ],
+    [
+      17,
+      ""
+    ],
+    [
+      18,
+      "class BankSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      19,
+      "    class Meta:"
+    ],
+    [
+      20,
+      "        model = Bank"
+    ],
+    [
+      21,
+      "        fields = [\"id\", \"name\"]"
+    ],
+    [
+      22,
+      ""
+    ],
+    [
+      23,
+      ""
+    ],
+    [
+      24,
+      "class PaymentAccountSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      25,
+      "    bank_name = serializers.CharField(source=\"bank.name\", read_only=True)"
+    ],
+    [
+      26,
+      "    class Meta:"
+    ],
+    [
+      27,
+      "        model = PaymentAccount"
+    ],
+    [
+      28,
+      "        fields = [\"id\", \"title\", \"bank\", \"bank_name\", \"card_masked\", \"owner_name\"]"
+    ],
+    [
+      29,
+      ""
+    ],
+    [
+      30,
+      ""
+    ],
+    [
+      31,
+      "class AddressSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      32,
+      "    class Meta:"
+    ],
+    [
+      33,
+      "        model = Address"
+    ],
+    [
+      34,
+      "        fields = [\"id\", \"title\", \"city\", \"address_line\", \"details\", \"is_default\", \"created_at\"]"
+    ],
+    [
+      35,
+      "        read_only_fields = [\"id\", \"created_at\"]"
+    ],
+    [
+      36,
+      ""
+    ],
+    [
+      37,
+      "    def validate(self, attrs):"
+    ],
+    [
+      38,
+      "        request = self.context.get(\"request\")"
+    ],
+    [
+      39,
+      "        if request and request.user.role != User.Role.CUSTOMER:"
+    ],
+    [
+      40,
+      "            raise serializers.ValidationError(\"فقط مشتری می‌تواند نشانی ثبت کند.\")"
+    ],
+    [
+      41,
+      "        return attrs"
+    ],
+    [
+      42,
+      ""
+    ],
+    [
+      43,
+      ""
+    ],
+    [
+      44,
+      "class MerchantSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      45,
+      "    class Meta:"
+    ],
+    [
+      46,
+      "        model = Merchant"
+    ],
+    [
+      47,
+      "        fields = [\"id\", \"name\", \"city\", \"address\", \"is_platform_owned\", \"is_active\"]"
+    ],
+    [
+      48,
+      ""
+    ],
+    [
+      49,
+      ""
+    ],
+    [
+      50,
+      "class ProductSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      51,
+      "    merchant_name = serializers.CharField(source=\"merchant.name\", read_only=True)"
+    ],
+    [
+      52,
+      "    class Meta:"
+    ],
+    [
+      53,
+      "        model = Product"
+    ],
+    [
+      54,
+      "        fields = ["
+    ],
+    [
+      55,
+      "            \"id\", \"merchant\", \"merchant_name\", \"name\", \"category\", \"description\","
+    ],
+    [
+      56,
+      "            \"image_url\", \"unit\", \"weight_label\", \"price\", \"cost\", \"sales_mode\","
+    ],
+    [
+      57,
+      "            \"commission_rate\", \"is_available\","
+    ],
+    [
+      58,
+      "        ]"
+    ],
+    [
+      59,
+      "        read_only_fields = [\"merchant_name\"]"
+    ],
+    [
+      60,
+      ""
+    ],
+    [
+      61,
+      "    def get_fields(self):"
+    ],
+    [
+      62,
+      "        fields = super().get_fields()"
+    ],
+    [
+      63,
+      "        request = self.context.get(\"request\")"
+    ],
+    [
+      64,
+      "        role = getattr(getattr(request, \"user\", None), \"role\", None)"
+    ],
+    [
+      65,
+      "        if role == User.Role.MERCHANT:"
+    ],
+    [
+      66,
+      "            fields[\"merchant\"].read_only = True"
+    ],
+    [
+      67,
+      "            fields[\"sales_mode\"].read_only = True"
+    ],
+    [
+      68,
+      "            fields[\"commission_rate\"].read_only = True"
+    ],
+    [
+      69,
+      "        elif role != User.Role.ADMIN:"
+    ],
+    [
+      70,
+      "            for field in fields.values():"
+    ],
+    [
+      71,
+      "                field.read_only = True"
+    ],
+    [
+      72,
+      "        return fields"
+    ],
+    [
+      73,
+      ""
+    ],
+    [
+      74,
+      "    def to_representation(self, instance):"
+    ],
+    [
+      75,
+      "        data = super().to_representation(instance)"
+    ],
+    [
+      76,
+      "        request = self.context.get(\"request\")"
+    ],
+    [
+      77,
+      "        role = getattr(getattr(request, \"user\", None), \"role\", None)"
+    ],
+    [
+      78,
+      "        if role not in [User.Role.ADMIN, User.Role.MERCHANT]:"
+    ],
+    [
+      79,
+      "            data.pop(\"cost\", None)"
+    ],
+    [
+      80,
+      "            data.pop(\"commission_rate\", None)"
+    ],
+    [
+      81,
+      "        return data"
+    ],
+    [
+      82,
+      ""
+    ],
+    [
+      83,
+      ""
+    ],
+    [
+      84,
+      "class OrderItemSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      85,
+      "    line_total = serializers.DecimalField(max_digits=14, decimal_places=0, read_only=True)"
+    ],
+    [
+      86,
+      "    class Meta:"
+    ],
+    [
+      87,
+      "        model = OrderItem"
+    ],
+    [
+      88,
+      "        fields = [\"id\", \"product\", \"name_snapshot\", \"quantity\", \"unit_price\", \"unit_cost\", \"sales_mode\", \"commission_rate\", \"line_total\"]"
+    ],
+    [
+      89,
+      "        read_only_fields = fields"
+    ],
+    [
+      90,
+      ""
+    ],
+    [
+      91,
+      "    def to_representation(self, instance):"
+    ],
+    [
+      92,
+      "        data = super().to_representation(instance)"
+    ],
+    [
+      93,
+      "        request = self.context.get(\"request\")"
+    ],
+    [
+      94,
+      "        role = getattr(getattr(request, \"user\", None), \"role\", None)"
+    ],
+    [
+      95,
+      "        if role in [User.Role.CUSTOMER, User.Role.COURIER]:"
+    ],
+    [
+      96,
+      "            for field in [\"unit_cost\", \"sales_mode\", \"commission_rate\"]:"
+    ],
+    [
+      97,
+      "                data.pop(field, None)"
+    ],
+    [
+      98,
+      "        return data"
+    ],
+    [
+      99,
+      ""
+    ],
+    [
+      100,
+      ""
+    ],
+    [
+      101,
+      "class OrderReadSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      102,
+      "    items = OrderItemSerializer(many=True, read_only=True)"
+    ],
+    [
+      103,
+      "    customer_name = serializers.CharField(source=\"customer.full_name\", read_only=True)"
+    ],
+    [
+      104,
+      "    customer_mobile = serializers.CharField(source=\"customer.mobile\", read_only=True)"
+    ],
+    [
+      105,
+      "    merchant_name = serializers.CharField(source=\"merchant.name\", read_only=True)"
+    ],
+    [
+      106,
+      "    courier_name = serializers.CharField(source=\"courier.user.full_name\", read_only=True, allow_null=True)"
+    ],
+    [
+      107,
+      "    payment_account_info = PaymentAccountSerializer(source=\"payment_account\", read_only=True)"
+    ],
+    [
+      108,
+      "    payment_method_label = serializers.CharField(source=\"get_payment_method_display\", read_only=True)"
+    ],
+    [
+      109,
+      "    status_label = serializers.CharField(source=\"get_status_display\", read_only=True)"
+    ],
+    [
+      110,
+      "    delivery_label = serializers.CharField(source=\"get_delivery_type_display\", read_only=True)"
+    ],
+    [
+      111,
+      "    class Meta:"
+    ],
+    [
+      112,
+      "        model = Order"
+    ],
+    [
+      113,
+      "        fields = ["
+    ],
+    [
+      114,
+      "            \"id\", \"code\", \"customer\", \"customer_name\", \"customer_mobile\", \"merchant\", \"merchant_name\","
+    ],
+    [
+      115,
+      "            \"courier\", \"courier_name\", \"address\", \"address_snapshot\", \"delivery_type\", \"delivery_label\","
+    ],
+    [
+      116,
+      "            \"scheduled_for\", \"delivery_window\", \"payment_method\", \"payment_method_label\", \"payment_status\", \"payment_reference\","
+    ],
+    [
+      117,
+      "            \"payment_account\", \"payment_account_info\", \"payment_bank_snapshot\", \"courier_pos_bank_snapshot\","
+    ],
+    [
+      118,
+      "            \"customer_note\", \"items\", \"items_total\", \"marketplace_total\", \"owned_total\", \"commission_amount\","
+    ],
+    [
+      119,
+      "            \"merchant_payable\", \"owned_cogs\", \"marketplace_vendor_cost_info\", \"delivery_fee\", \"courier_fare\","
+    ],
+    [
+      120,
+      "            \"service_fee\", \"variable_cost\", \"grand_total\", \"status\", \"status_label\", \"cash_collected\","
+    ],
+    [
+      121,
+      "            \"cash_remitted\", \"created_at\", \"updated_at\","
+    ],
+    [
+      122,
+      "        ]"
+    ],
+    [
+      123,
+      ""
+    ],
+    [
+      124,
+      "    def to_representation(self, instance):"
+    ],
+    [
+      125,
+      "        data = super().to_representation(instance)"
+    ],
+    [
+      126,
+      "        request = self.context.get(\"request\")"
+    ],
+    [
+      127,
+      "        role = getattr(getattr(request, \"user\", None), \"role\", None)"
+    ],
+    [
+      128,
+      "        if role == User.Role.CUSTOMER:"
+    ],
+    [
+      129,
+      "            hidden = [\"marketplace_total\", \"owned_total\", \"commission_amount\", \"merchant_payable\", \"owned_cogs\", \"marketplace_vendor_cost_info\", \"courier_fare\", \"variable_cost\"]"
+    ],
+    [
+      130,
+      "            for field in hidden:"
+    ],
+    [
+      131,
+      "                data.pop(field, None)"
+    ],
+    [
+      132,
+      "        elif role == User.Role.COURIER:"
+    ],
+    [
+      133,
+      "            hidden = [\"marketplace_total\", \"owned_total\", \"commission_amount\", \"merchant_payable\", \"owned_cogs\", \"marketplace_vendor_cost_info\", \"variable_cost\"]"
+    ],
+    [
+      134,
+      "            for field in hidden:"
+    ],
+    [
+      135,
+      "                data.pop(field, None)"
+    ],
+    [
+      136,
+      "        elif role == User.Role.MERCHANT:"
+    ],
+    [
+      137,
+      "            hidden = [\"owned_total\", \"owned_cogs\", \"marketplace_vendor_cost_info\", \"courier_fare\", \"variable_cost\", \"payment_reference\"]"
+    ],
+    [
+      138,
+      "            for field in hidden:"
+    ],
+    [
+      139,
+      "                data.pop(field, None)"
+    ],
+    [
+      140,
+      "        return data"
+    ],
+    [
+      141,
+      ""
+    ],
+    [
+      142,
+      ""
+    ],
+    [
+      143,
+      "class OrderCreateSerializer(serializers.Serializer):"
+    ],
+    [
+      144,
+      "    items = serializers.ListField(child=serializers.DictField(), allow_empty=False)"
+    ],
+    [
+      145,
+      "    address_id = serializers.IntegerField()"
+    ],
+    [
+      146,
+      "    delivery_type = serializers.ChoiceField(choices=Order.DeliveryType.choices)"
+    ],
+    [
+      147,
+      "    scheduled_for = serializers.DateTimeField(required=False, allow_null=True)"
+    ],
+    [
+      148,
+      "    delivery_window = serializers.CharField(required=False, allow_blank=True, max_length=80)"
+    ],
+    [
+      149,
+      "    payment_method = serializers.ChoiceField(choices=Order.PaymentMethod.choices, default=Order.PaymentMethod.CASH)"
+    ],
+    [
+      150,
+      "    payment_account_id = serializers.IntegerField(required=False, allow_null=True)"
+    ],
+    [
+      151,
+      "    customer_note = serializers.CharField(required=False, allow_blank=True)"
+    ],
+    [
+      152,
+      ""
+    ],
+    [
+      153,
+      "    def validate_items(self, items):"
+    ],
+    [
+      154,
+      "        normalized = []"
+    ],
+    [
+      155,
+      "        product_ids = set()"
+    ],
+    [
+      156,
+      "        for index, item in enumerate(items):"
+    ],
+    [
+      157,
+      "            try:"
+    ],
+    [
+      158,
+      "                product_id = int(item.get(\"product_id\", item.get(\"product\")))"
+    ],
+    [
+      159,
+      "                quantity = int(item.get(\"quantity\", item.get(\"qty\", 1)))"
+    ],
+    [
+      160,
+      "            except (TypeError, ValueError):"
+    ],
+    [
+      161,
+      "                raise serializers.ValidationError(f\"قلم شماره {index + 1} نامعتبر است.\")"
+    ],
+    [
+      162,
+      "            if quantity < 1 or quantity > 100:"
+    ],
+    [
+      163,
+      "                raise serializers.ValidationError(\"تعداد هر کالا باید بین ۱ تا ۱۰۰ باشد.\")"
+    ],
+    [
+      164,
+      "            if product_id in product_ids:"
+    ],
+    [
+      165,
+      "                raise serializers.ValidationError(\"هر محصول را فقط یک‌بار در فهرست اقلام بفرستید و تعداد را تجمیع کنید.\")"
+    ],
+    [
+      166,
+      "            product_ids.add(product_id)"
+    ],
+    [
+      167,
+      "            normalized.append((product_id, quantity))"
+    ],
+    [
+      168,
+      "        products = {p.id: p for p in Product.objects.filter(id__in=product_ids, is_available=True, merchant__is_active=True)}"
+    ],
+    [
+      169,
+      "        if len(products) != len(product_ids):"
+    ],
+    [
+      170,
+      "            raise serializers.ValidationError(\"یک یا چند محصول در دسترس نیست.\")"
+    ],
+    [
+      171,
+      "        merchants = {products[pid].merchant_id for pid, _ in normalized}"
+    ],
+    [
+      172,
+      "        if len(merchants) != 1:"
+    ],
+    [
+      173,
+      "            raise serializers.ValidationError(\"هر سفارش در نسخه فعلی فقط می‌تواند متعلق به یک فروشنده باشد.\")"
+    ],
+    [
+      174,
+      "        self.context[\"resolved_items\"] = [(products[pid], qty) for pid, qty in normalized]"
+    ],
+    [
+      175,
+      "        return items"
+    ],
+    [
+      176,
+      ""
+    ],
+    [
+      177,
+      "    def validate(self, attrs):"
+    ],
+    [
+      178,
+      "        request = self.context[\"request\"]"
+    ],
+    [
+      179,
+      "        if request.user.role != User.Role.CUSTOMER:"
+    ],
+    [
+      180,
+      "            raise serializers.ValidationError(\"ثبت سفارش فقط برای حساب مشتری مجاز است.\")"
+    ],
+    [
+      181,
+      "        try:"
+    ],
+    [
+      182,
+      "            address = Address.objects.get(pk=attrs[\"address_id\"], user=request.user)"
+    ],
+    [
+      183,
+      "        except Address.DoesNotExist:"
+    ],
+    [
+      184,
+      "            raise serializers.ValidationError({\"address_id\": \"نشانی انتخاب‌شده متعلق به این حساب نیست.\"})"
+    ],
+    [
+      185,
+      "        attrs[\"address\"] = address"
+    ],
+    [
+      186,
+      "        merchant = self.context[\"resolved_items\"][0][0].merchant"
+    ],
+    [
+      187,
+      "        if address.city.strip() != merchant.city.strip():"
+    ],
+    [
+      188,
+      "            raise serializers.ValidationError({\"address_id\": \"در نسخه فعلی، نشانی باید در شهر همان فروشنده باشد.\"})"
+    ],
+    [
+      189,
+      "        delivery_type = attrs[\"delivery_type\"]"
+    ],
+    [
+      190,
+      "        scheduled_for = attrs.get(\"scheduled_for\")"
+    ],
+    [
+      191,
+      "        if delivery_type == Order.DeliveryType.IMMEDIATE:"
+    ],
+    [
+      192,
+      "            if scheduled_for:"
+    ],
+    [
+      193,
+      "                raise serializers.ValidationError({\"scheduled_for\": \"برای سفارش فوری تاریخ زمان‌بندی ارسال نکنید.\"})"
+    ],
+    [
+      194,
+      "        else:"
+    ],
+    [
+      195,
+      "            if not scheduled_for:"
+    ],
+    [
+      196,
+      "                raise serializers.ValidationError({\"scheduled_for\": \"برای سفارش صبح، ظهر یا شام تاریخ و ساعت تحویل الزامی است.\"})"
+    ],
+    [
+      197,
+      "            if scheduled_for <= timezone.now():"
+    ],
+    [
+      198,
+      "                raise serializers.ValidationError({\"scheduled_for\": \"زمان تحویل باید در آینده باشد.\"})"
+    ],
+    [
+      199,
+      "            local_slot_time = timezone.localtime(scheduled_for).time()"
+    ],
+    [
+      200,
+      "            slot_ranges = {"
+    ],
+    [
+      201,
+      "                Order.DeliveryType.MORNING: (time(6, 0), time(10, 0)),"
+    ],
+    [
+      202,
+      "                Order.DeliveryType.LUNCH: (time(11, 0), time(15, 0)),"
+    ],
+    [
+      203,
+      "                Order.DeliveryType.DINNER: (time(17, 0), time(22, 0)),"
+    ],
+    [
+      204,
+      "            }"
+    ],
+    [
+      205,
+      "            start, end = slot_ranges[delivery_type]"
+    ],
+    [
+      206,
+      "            if not (start <= local_slot_time <= end):"
+    ],
+    [
+      207,
+      "                raise serializers.ValidationError({\"scheduled_for\": \"ساعت انتخاب‌شده با بازه صبح، ظهر یا شام هماهنگ نیست.\"})"
+    ],
+    [
+      208,
+      "        if attrs[\"payment_method\"] == Order.PaymentMethod.TRANSFER:"
+    ],
+    [
+      209,
+      "            account_id = attrs.get(\"payment_account_id\")"
+    ],
+    [
+      210,
+      "            try:"
+    ],
+    [
+      211,
+      "                attrs[\"payment_account\"] = PaymentAccount.objects.select_related(\"bank\").get(pk=account_id, is_active=True)"
+    ],
+    [
+      212,
+      "            except PaymentAccount.DoesNotExist:"
+    ],
+    [
+      213,
+      "                raise serializers.ValidationError({\"payment_account_id\": \"حساب مقصد معتبر را انتخاب کنید.\"})"
+    ],
+    [
+      214,
+      "        return attrs"
+    ],
+    [
+      215,
+      ""
+    ],
+    [
+      216,
+      "    @transaction.atomic"
+    ],
+    [
+      217,
+      "    def create(self, validated_data):"
+    ],
+    [
+      218,
+      "        request = self.context[\"request\"]"
+    ],
+    [
+      219,
+      "        resolved = self.context[\"resolved_items\"]"
+    ],
+    [
+      220,
+      "        first_product = resolved[0][0]"
+    ],
+    [
+      221,
+      "        merchant = first_product.merchant"
+    ],
+    [
+      222,
+      "        config = PricingConfig.current()"
+    ],
+    [
+      223,
+      "        delivery_type = validated_data[\"delivery_type\"]"
+    ],
+    [
+      224,
+      "        delivery_fee = Decimal(str(config.delivery_fees.get(delivery_type, 35000)))"
+    ],
+    [
+      225,
+      "        courier_fare = Decimal(str(config.courier_fares.get(delivery_type, 27000)))"
+    ],
+    [
+      226,
+      "        items_total = marketplace_total = owned_total = commission = owned_cogs = vendor_cost_info = Decimal(\"0\")"
+    ],
+    [
+      227,
+      "        for product, qty in resolved:"
+    ],
+    [
+      228,
+      "            line = product.price * qty"
+    ],
+    [
+      229,
+      "            cost = product.cost * qty"
+    ],
+    [
+      230,
+      "            items_total += line"
+    ],
+    [
+      231,
+      "            if product.sales_mode == Product.SalesMode.OWNED:"
+    ],
+    [
+      232,
+      "                owned_total += line"
+    ],
+    [
+      233,
+      "                owned_cogs += cost"
+    ],
+    [
+      234,
+      "            else:"
+    ],
+    [
+      235,
+      "                marketplace_total += line"
+    ],
+    [
+      236,
+      "                vendor_cost_info += cost"
+    ],
+    [
+      237,
+      "                rate = product.commission_rate if product.commission_rate > 0 else config.commission_default"
+    ],
+    [
+      238,
+      "                commission += (line * rate / Decimal(\"100\")).quantize(Decimal(\"1\"))"
+    ],
+    [
+      239,
+      "        merchant_payable = marketplace_total - commission"
+    ],
+    [
+      240,
+      "        service_fee = config.service_fee"
+    ],
+    [
+      241,
+      "        variable_cost = config.variable_cost"
+    ],
+    [
+      242,
+      "        transfer_account = validated_data.get(\"payment_account\")"
+    ],
+    [
+      243,
+      "        order = Order.objects.create("
+    ],
+    [
+      244,
+      "            customer=request.user, merchant=merchant, address=validated_data[\"address\"],"
+    ],
+    [
+      245,
+      "            address_snapshot=f\"{validated_data['address'].city}، {validated_data['address'].address_line} {validated_data['address'].details}\".strip(),"
+    ],
+    [
+      246,
+      "            delivery_type=delivery_type, scheduled_for=validated_data.get(\"scheduled_for\"),"
+    ],
+    [
+      247,
+      "            delivery_window=validated_data.get(\"delivery_window\", \"\"),"
+    ],
+    [
+      248,
+      "            payment_method=validated_data[\"payment_method\"], payment_account=transfer_account,"
+    ],
+    [
+      249,
+      "            payment_bank_snapshot=transfer_account.bank.name if transfer_account else \"\","
+    ],
+    [
+      250,
+      "            customer_note=validated_data.get(\"customer_note\", \"\"),"
+    ],
+    [
+      251,
+      "            items_total=items_total, marketplace_total=marketplace_total, owned_total=owned_total,"
+    ],
+    [
+      252,
+      "            commission_amount=commission, merchant_payable=merchant_payable, owned_cogs=owned_cogs,"
+    ],
+    [
+      253,
+      "            marketplace_vendor_cost_info=vendor_cost_info, delivery_fee=delivery_fee, courier_fare=courier_fare,"
+    ],
+    [
+      254,
+      "            service_fee=service_fee, variable_cost=variable_cost,"
+    ],
+    [
+      255,
+      "            grand_total=items_total + delivery_fee + service_fee,"
+    ],
+    [
+      256,
+      "        )"
+    ],
+    [
+      257,
+      "        OrderItem.objects.bulk_create(["
+    ],
+    [
+      258,
+      "            OrderItem(order=order, product=product, name_snapshot=product.name, quantity=qty,"
+    ],
+    [
+      259,
+      "                      unit_price=product.price, unit_cost=product.cost, sales_mode=product.sales_mode,"
+    ],
+    [
+      260,
+      "                      commission_rate=product.commission_rate)"
+    ],
+    [
+      261,
+      "            for product, qty in resolved"
+    ],
+    [
+      262,
+      "        ])"
+    ],
+    [
+      263,
+      "        return order"
+    ],
+    [
+      264,
+      ""
+    ],
+    [
+      265,
+      ""
+    ],
+    [
+      266,
+      "class CourierProfileSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      267,
+      "    full_name = serializers.CharField(source=\"user.full_name\", read_only=True)"
+    ],
+    [
+      268,
+      "    mobile = serializers.CharField(source=\"user.mobile\", read_only=True)"
+    ],
+    [
+      269,
+      "    pos_bank_name = serializers.CharField(source=\"pos_bank.name\", read_only=True, allow_null=True)"
+    ],
+    [
+      270,
+      "    class Meta:"
+    ],
+    [
+      271,
+      "        model = CourierProfile"
+    ],
+    [
+      272,
+      "        fields = [\"id\", \"user\", \"full_name\", \"mobile\", \"city\", \"approval_status\", \"pos_bank\", \"pos_bank_name\", \"vehicle_type\", \"application_note\", \"created_at\"]"
+    ],
+    [
+      273,
+      "        read_only_fields = [\"user\", \"approval_status\"]"
+    ],
+    [
+      274,
+      ""
+    ],
+    [
+      275,
+      ""
+    ],
+    [
+      276,
+      "class CourierShiftSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      277,
+      "    class Meta:"
+    ],
+    [
+      278,
+      "        model = CourierShift"
+    ],
+    [
+      279,
+      "        fields = [\"id\", \"days\", \"slots\", \"accepts_immediate\", \"is_active\", \"starts_at\", \"ends_at\"]"
+    ],
+    [
+      280,
+      ""
+    ],
+    [
+      281,
+      "    def validate(self, attrs):"
+    ],
+    [
+      282,
+      "        valid_days = {\"saturday\", \"sunday\", \"monday\", \"tuesday\", \"wednesday\", \"thursday\", \"friday\"}"
+    ],
+    [
+      283,
+      "        valid_slots = {\"morning\", \"lunch\", \"dinner\"}"
+    ],
+    [
+      284,
+      "        days = attrs.get(\"days\", getattr(self.instance, \"days\", []))"
+    ],
+    [
+      285,
+      "        slots = attrs.get(\"slots\", getattr(self.instance, \"slots\", []))"
+    ],
+    [
+      286,
+      "        immediate = attrs.get(\"accepts_immediate\", getattr(self.instance, \"accepts_immediate\", True))"
+    ],
+    [
+      287,
+      "        starts_at = attrs.get(\"starts_at\", getattr(self.instance, \"starts_at\", None))"
+    ],
+    [
+      288,
+      "        ends_at = attrs.get(\"ends_at\", getattr(self.instance, \"ends_at\", None))"
+    ],
+    [
+      289,
+      "        if not days or any(day not in valid_days for day in days):"
+    ],
+    [
+      290,
+      "            raise serializers.ValidationError({\"days\": \"حداقل یک روز معتبر انتخاب کنید.\"})"
+    ],
+    [
+      291,
+      "        if any(slot not in valid_slots for slot in slots):"
+    ],
+    [
+      292,
+      "            raise serializers.ValidationError({\"slots\": \"نوبت انتخاب‌شده معتبر نیست.\"})"
+    ],
+    [
+      293,
+      "        if not slots and not immediate:"
+    ],
+    [
+      294,
+      "            raise serializers.ValidationError(\"برای شیفت حداقل یک نوبت یا سفارش فوری را فعال کنید.\")"
+    ],
+    [
+      295,
+      "        if starts_at and ends_at and starts_at >= ends_at:"
+    ],
+    [
+      296,
+      "            raise serializers.ValidationError({\"ends_at\": \"پایان شیفت باید بعد از شروع آن باشد.\"})"
+    ],
+    [
+      297,
+      "        return attrs"
+    ],
+    [
+      298,
+      ""
+    ],
+    [
+      299,
+      ""
+    ],
+    [
+      300,
+      "class SubscriptionSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      301,
+      "    product_name = serializers.CharField(source=\"product.name\", read_only=True)"
+    ],
+    [
+      302,
+      "    address_label = serializers.CharField(source=\"address.address_line\", read_only=True)"
+    ],
+    [
+      303,
+      "    class Meta:"
+    ],
+    [
+      304,
+      "        model = Subscription"
+    ],
+    [
+      305,
+      "        fields = [\"id\", \"product\", \"product_name\", \"address\", \"address_label\", \"quantity\", \"days\", \"slot\", \"starts_on\", \"status\", \"created_at\"]"
+    ],
+    [
+      306,
+      "        read_only_fields = [\"id\", \"customer\", \"created_at\"]"
+    ],
+    [
+      307,
+      ""
+    ],
+    [
+      308,
+      "    def validate(self, attrs):"
+    ],
+    [
+      309,
+      "        user = self.context[\"request\"].user"
+    ],
+    [
+      310,
+      "        address = attrs.get(\"address\", getattr(self.instance, \"address\", None))"
+    ],
+    [
+      311,
+      "        product = attrs.get(\"product\", getattr(self.instance, \"product\", None))"
+    ],
+    [
+      312,
+      "        if address and address.user_id != user.id:"
+    ],
+    [
+      313,
+      "            raise serializers.ValidationError({\"address\": \"این نشانی متعلق به حساب شما نیست.\"})"
+    ],
+    [
+      314,
+      "        if product and not product.is_available:"
+    ],
+    [
+      315,
+      "            raise serializers.ValidationError(\"محصول در دسترس نیست.\")"
+    ],
+    [
+      316,
+      "        if \"status\" in attrs and attrs[\"status\"] not in [Subscription.Status.ACTIVE, Subscription.Status.PAUSED]:"
+    ],
+    [
+      317,
+      "            raise serializers.ValidationError({\"status\": \"وضعیت اشتراک نامعتبر است.\"})"
+    ],
+    [
+      318,
+      "        days = attrs.get(\"days\", getattr(self.instance, \"days\", []))"
+    ],
+    [
+      319,
+      "        if not days or any(day not in [\"saturday\", \"sunday\", \"monday\", \"tuesday\", \"wednesday\", \"thursday\", \"friday\"] for day in days):"
+    ],
+    [
+      320,
+      "            raise serializers.ValidationError({\"days\": \"حداقل یک روز معتبر انتخاب کنید.\"})"
+    ],
+    [
+      321,
+      "        return attrs"
+    ],
+    [
+      322,
+      ""
+    ],
+    [
+      323,
+      ""
+    ],
+    [
+      324,
+      "class SettlementSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      325,
+      "    recipient_name = serializers.CharField(source=\"recipient.full_name\", read_only=True)"
+    ],
+    [
+      326,
+      "    order_code = serializers.CharField(source=\"order.code\", read_only=True)"
+    ],
+    [
+      327,
+      "    class Meta:"
+    ],
+    [
+      328,
+      "        model = Settlement"
+    ],
+    [
+      329,
+      "        fields = [\"id\", \"kind\", \"order\", \"order_code\", \"recipient\", \"recipient_name\", \"amount\", \"status\", \"reference\", \"note\", \"paid_at\", \"created_at\"]"
+    ],
+    [
+      330,
+      "        read_only_fields = fields"
+    ],
+    [
+      331,
+      ""
+    ],
+    [
+      332,
+      ""
+    ],
+    [
+      333,
+      "class PricingConfigSerializer(serializers.ModelSerializer):"
+    ],
+    [
+      334,
+      "    class Meta:"
+    ],
+    [
+      335,
+      "        model = PricingConfig"
+    ],
+    [
+      336,
+      "        fields = [\"commission_default\", \"service_fee\", \"variable_cost\", \"delivery_fees\", \"courier_fares\", \"updated_at\"]"
+    ],
+    [
+      337,
+      "        read_only_fields = [\"updated_at\"]"
+    ],
+    [
+      338,
+      ""
+    ],
+    [
+      339,
+      "    def validate(self, attrs):"
+    ],
+    [
+      340,
+      "        allowed_slots = {\"immediate\", \"morning\", \"lunch\", \"dinner\"}"
+    ],
+    [
+      341,
+      "        for field_name in [\"delivery_fees\", \"courier_fares\"]:"
+    ],
+    [
+      342,
+      "            values = attrs.get(field_name)"
+    ],
+    [
+      343,
+      "            if values is None:"
+    ],
+    [
+      344,
+      "                continue"
+    ],
+    [
+      345,
+      "            if not isinstance(values, dict) or not set(values).issubset(allowed_slots):"
+    ],
+    [
+      346,
+      "                raise serializers.ValidationError({field_name: \"ساختار نرخ‌ها معتبر نیست.\"})"
+    ],
+    [
+      347,
+      "            normalized = {}"
+    ],
+    [
+      348,
+      "            for slot, raw_value in values.items():"
+    ],
+    [
+      349,
+      "                try:"
+    ],
+    [
+      350,
+      "                    amount = Decimal(str(raw_value))"
+    ],
+    [
+      351,
+      "                except Exception:"
+    ],
+    [
+      352,
+      "                    raise serializers.ValidationError({field_name: f\"مبلغ نوبت {slot} معتبر نیست.\"})"
+    ],
+    [
+      353,
+      "                if not amount.is_finite() or amount < 0 or amount != amount.to_integral_value():"
+    ],
+    [
+      354,
+      "                    raise serializers.ValidationError({field_name: f\"مبلغ نوبت {slot} باید عدد صحیح و غیرمنفی بر حسب تومان باشد.\"})"
+    ],
+    [
+      355,
+      "                normalized[slot] = int(amount)"
+    ],
+    [
+      356,
+      "            attrs[field_name] = normalized"
+    ],
+    [
+      357,
+      "        return attrs"
+    ],
+    [
+      358,
+      ""
+    ],
+    [
+      359,
+      ""
+    ],
+    [
+      360,
+      "class LedgerEntrySerializer(serializers.ModelSerializer):"
+    ],
+    [
+      361,
+      "    order_code = serializers.CharField(source=\"order.code\", read_only=True)"
+    ],
+    [
+      362,
+      "    direction_label = serializers.CharField(source=\"get_direction_display\", read_only=True)"
+    ],
+    [
+      363,
+      "    class Meta:"
+    ],
+    [
+      364,
+      "        model = LedgerEntry"
+    ],
+    [
+      365,
+      "        fields = [\"id\", \"order\", \"order_code\", \"journal\", \"account\", \"direction\", \"direction_label\", \"amount\", \"description\", \"created_at\"]"
+    ],
+    [
+      366,
+      "        read_only_fields = fields"
+    ]
+  ],
+  "api\\views.py": [
+    [
+      1,
+      "from decimal import Decimal"
+    ],
+    [
+      2,
+      "from django.conf import settings"
+    ],
+    [
+      3,
+      "from django.db import transaction"
+    ],
+    [
+      4,
+      "from django.db.models import Q"
+    ],
+    [
+      5,
+      "from django.utils import timezone"
+    ],
+    [
+      6,
+      "from rest_framework import viewsets, status, permissions"
+    ],
+    [
+      7,
+      "from rest_framework.authtoken.models import Token"
+    ],
+    [
+      8,
+      "from rest_framework.decorators import action, api_view, permission_classes"
+    ],
+    [
+      9,
+      "from rest_framework.exceptions import PermissionDenied, ValidationError"
+    ],
+    [
+      10,
+      "from rest_framework.response import Response"
+    ],
+    [
+      11,
+      "from rest_framework.views import APIView"
+    ],
+    [
+      12,
+      ""
+    ],
+    [
+      13,
+      "from .models import ("
+    ],
+    [
+      14,
+      "    User, Bank, PaymentAccount, Merchant, CourierProfile, Address, Product, Order,"
+    ],
+    [
+      15,
+      "    CourierShift, Subscription, Settlement, PricingConfig, AuditLog, LedgerEntry,"
+    ],
+    [
+      16,
+      ")"
+    ],
+    [
+      17,
+      "from .serializers import ("
+    ],
+    [
+      18,
+      "    UserSerializer, BankSerializer, PaymentAccountSerializer, AddressSerializer,"
+    ],
+    [
+      19,
+      "    MerchantSerializer, ProductSerializer, OrderReadSerializer, OrderCreateSerializer,"
+    ],
+    [
+      20,
+      "    CourierProfileSerializer, CourierShiftSerializer, SubscriptionSerializer,"
+    ],
+    [
+      21,
+      "    SettlementSerializer, PricingConfigSerializer, LedgerEntrySerializer,"
+    ],
+    [
+      22,
+      ")"
+    ],
+    [
+      23,
+      "from .permissions import IsAdminRole"
+    ],
+    [
+      24,
+      "from .services import audit, finance_summary, serialize_summary, post_order_finance, post_payment_collection, post_cash_remittance"
+    ],
+    [
+      25,
+      ""
+    ],
+    [
+      26,
+      ""
+    ],
+    [
+      27,
+      "def digits(value):"
+    ],
+    [
+      28,
+      "    table = str.maketrans(\"۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩\", \"01234567890123456789\")"
+    ],
+    [
+      29,
+      "    return str(value or \"\").translate(table).strip()"
+    ],
+    [
+      30,
+      ""
+    ],
+    [
+      31,
+      ""
+    ],
+    [
+      32,
+      "class DemoLoginView(APIView):"
+    ],
+    [
+      33,
+      "    permission_classes = [permissions.AllowAny]"
+    ],
+    [
+      34,
+      "    authentication_classes = []"
+    ],
+    [
+      35,
+      ""
+    ],
+    [
+      36,
+      "    def post(self, request):"
+    ],
+    [
+      37,
+      "        mobile = digits(request.data.get(\"mobile\"))"
+    ],
+    [
+      38,
+      "        otp = digits(request.data.get(\"otp\"))"
+    ],
+    [
+      39,
+      "        role = request.data.get(\"role\")"
+    ],
+    [
+      40,
+      "        if not mobile or not role:"
+    ],
+    [
+      41,
+      "            return Response({\"detail\": \"شماره موبایل و نقش الزامی است.\"}, status=400)"
+    ],
+    [
+      42,
+      "        if not settings.DEBUG or otp != str(settings.DEMO_OTP):"
+    ],
+    [
+      43,
+      "            return Response({\"detail\": \"کد تأیید معتبر نیست. در محیط توسعه از کد نمایشی استفاده کنید.\"}, status=400)"
+    ],
+    [
+      44,
+      "        try:"
+    ],
+    [
+      45,
+      "            user = User.objects.get(mobile=mobile, role=role, is_active=True)"
+    ],
+    [
+      46,
+      "        except User.DoesNotExist:"
+    ],
+    [
+      47,
+      "            return Response({\"detail\": \"کاربر نمایشی با این شماره و نقش پیدا نشد. ابتدا دستور seed_demo را اجرا کنید.\"}, status=404)"
+    ],
+    [
+      48,
+      "        token, _ = Token.objects.get_or_create(user=user)"
+    ],
+    [
+      49,
+      "        return Response({\"token\": token.key, \"user\": UserSerializer(user).data})"
+    ],
+    [
+      50,
+      ""
+    ],
+    [
+      51,
+      ""
+    ],
+    [
+      52,
+      "class LogoutView(APIView):"
+    ],
+    [
+      53,
+      "    def post(self, request):"
+    ],
+    [
+      54,
+      "        Token.objects.filter(user=request.user).delete()"
+    ],
+    [
+      55,
+      "        return Response({\"detail\": \"خروج انجام شد.\"})"
+    ],
+    [
+      56,
+      ""
+    ],
+    [
+      57,
+      ""
+    ],
+    [
+      58,
+      "class MeView(APIView):"
+    ],
+    [
+      59,
+      "    def get(self, request):"
+    ],
+    [
+      60,
+      "        return Response(UserSerializer(request.user).data)"
+    ],
+    [
+      61,
+      ""
+    ],
+    [
+      62,
+      ""
+    ],
+    [
+      63,
+      "class BootstrapView(APIView):"
+    ],
+    [
+      64,
+      "    def get(self, request):"
+    ],
+    [
+      65,
+      "        user = request.user"
+    ],
+    [
+      66,
+      "        data = {"
+    ],
+    [
+      67,
+      "            \"user\": UserSerializer(user).data,"
+    ],
+    [
+      68,
+      "            \"banks\": BankSerializer(Bank.objects.filter(is_active=True), many=True).data,"
+    ],
+    [
+      69,
+      "            \"payment_accounts\": PaymentAccountSerializer(PaymentAccount.objects.filter(is_active=True).select_related(\"bank\"), many=True).data,"
+    ],
+    [
+      70,
+      "            \"products\": ProductSerializer(Product.objects.filter(is_available=True, merchant__is_active=True).select_related(\"merchant\"), many=True, context={\"request\": request}).data if user.role == User.Role.CUSTOMER else [],"
+    ],
+    [
+      71,
+      "        }"
+    ],
+    [
+      72,
+      "        if user.role == User.Role.CUSTOMER:"
+    ],
+    [
+      73,
+      "            data[\"addresses\"] = AddressSerializer(Address.objects.filter(user=user), many=True).data"
+    ],
+    [
+      74,
+      "        if user.role == User.Role.COURIER:"
+    ],
+    [
+      75,
+      "            profile = CourierProfile.objects.filter(user=user).first()"
+    ],
+    [
+      76,
+      "            data[\"courier_profile\"] = CourierProfileSerializer(profile).data if profile else None"
+    ],
+    [
+      77,
+      "        if user.role == User.Role.MERCHANT:"
+    ],
+    [
+      78,
+      "            merchant = Merchant.objects.filter(owner=user).first()"
+    ],
+    [
+      79,
+      "            data[\"merchant\"] = MerchantSerializer(merchant).data if merchant else None"
+    ],
+    [
+      80,
+      "        return Response(data)"
+    ],
+    [
+      81,
+      ""
+    ],
+    [
+      82,
+      ""
+    ],
+    [
+      83,
+      "class ProductViewSet(viewsets.ModelViewSet):"
+    ],
+    [
+      84,
+      "    serializer_class = ProductSerializer"
+    ],
+    [
+      85,
+      "    permission_classes = [permissions.IsAuthenticated]"
+    ],
+    [
+      86,
+      "    http_method_names = [\"get\", \"post\", \"patch\", \"head\", \"options\"]"
+    ],
+    [
+      87,
+      "    queryset = Product.objects.filter(is_available=True).select_related(\"merchant\")"
+    ],
+    [
+      88,
+      ""
+    ],
+    [
+      89,
+      "    def get_queryset(self):"
+    ],
+    [
+      90,
+      "        user = self.request.user"
+    ],
+    [
+      91,
+      "        if user.role == User.Role.MERCHANT:"
+    ],
+    [
+      92,
+      "            qs = Product.objects.filter(merchant__owner=user).select_related(\"merchant\")"
+    ],
+    [
+      93,
+      "        elif user.role == User.Role.ADMIN:"
+    ],
+    [
+      94,
+      "            qs = Product.objects.all().select_related(\"merchant\")"
+    ],
+    [
+      95,
+      "        else:"
+    ],
+    [
+      96,
+      "            qs = Product.objects.filter(is_available=True, merchant__is_active=True).select_related(\"merchant\")"
+    ],
+    [
+      97,
+      "        category = self.request.query_params.get(\"category\")"
+    ],
+    [
+      98,
+      "        search = self.request.query_params.get(\"search\")"
+    ],
+    [
+      99,
+      "        merchant = self.request.query_params.get(\"merchant\")"
+    ],
+    [
+      100,
+      "        if category:"
+    ],
+    [
+      101,
+      "            qs = qs.filter(category=category)"
+    ],
+    [
+      102,
+      "        if search:"
+    ],
+    [
+      103,
+      "            qs = qs.filter(Q(name__icontains=search) | Q(description__icontains=search) | Q(merchant__name__icontains=search))"
+    ],
+    [
+      104,
+      "        if merchant and self.request.user.role == User.Role.ADMIN:"
+    ],
+    [
+      105,
+      "            qs = qs.filter(merchant_id=merchant)"
+    ],
+    [
+      106,
+      "        return qs"
+    ],
+    [
+      107,
+      ""
+    ],
+    [
+      108,
+      "    def perform_create(self, serializer):"
+    ],
+    [
+      109,
+      "        if self.request.user.role == User.Role.ADMIN:"
+    ],
+    [
+      110,
+      "            product = serializer.save()"
+    ],
+    [
+      111,
+      "        else:"
+    ],
+    [
+      112,
+      "            if self.request.user.role != User.Role.MERCHANT:"
+    ],
+    [
+      113,
+      "                raise PermissionDenied(\"فقط مدیریت یا فروشنده می‌تواند محصول ثبت کند.\")"
+    ],
+    [
+      114,
+      "            merchant = Merchant.objects.filter(owner=self.request.user, is_active=True).first()"
+    ],
+    [
+      115,
+      "            if not merchant:"
+    ],
+    [
+      116,
+      "                raise PermissionDenied(\"برای این حساب فروشنده فعالی ثبت نشده است.\")"
+    ],
+    [
+      117,
+      "            product = serializer.save(merchant=merchant)"
+    ],
+    [
+      118,
+      "        audit(self.request.user, \"product.created\", product, {\"name\": product.name, \"price\": str(product.price)})"
+    ],
+    [
+      119,
+      ""
+    ],
+    [
+      120,
+      "    def perform_update(self, serializer):"
+    ],
+    [
+      121,
+      "        product = self.get_object()"
+    ],
+    [
+      122,
+      "        if self.request.user.role == User.Role.MERCHANT and product.merchant.owner_id != self.request.user.id:"
+    ],
+    [
+      123,
+      "            raise PermissionDenied(\"اجازه ویرایش محصول فروشنده دیگر را ندارید.\")"
+    ],
+    [
+      124,
+      "        if self.request.user.role not in [User.Role.MERCHANT, User.Role.ADMIN]:"
+    ],
+    [
+      125,
+      "            raise PermissionDenied(\"اجازه ویرایش محصول را ندارید.\")"
+    ],
+    [
+      126,
+      "        if (self.request.user.role == User.Role.MERCHANT and product.sales_mode == Product.SalesMode.OWNED"
+    ],
+    [
+      127,
+      "                and \"cost\" in self.request.data):"
+    ],
+    [
+      128,
+      "            raise PermissionDenied(\"بهای تمام‌شده محصولات اختصاصی نان‌راه فقط توسط مدیریت قابل ویرایش است.\")"
+    ],
+    [
+      129,
+      "        product = serializer.save()"
+    ],
+    [
+      130,
+      "        audit(self.request.user, \"product.updated\", product, {"
+    ],
+    [
+      131,
+      "            \"price\": str(product.price), \"cost\": str(product.cost),"
+    ],
+    [
+      132,
+      "            \"sales_mode\": product.sales_mode, \"is_available\": product.is_available,"
+    ],
+    [
+      133,
+      "        })"
+    ],
+    [
+      134,
+      ""
+    ],
+    [
+      135,
+      ""
+    ],
+    [
+      136,
+      "class BankViewSet(viewsets.ReadOnlyModelViewSet):"
+    ],
+    [
+      137,
+      "    queryset = Bank.objects.filter(is_active=True)"
+    ],
+    [
+      138,
+      "    serializer_class = BankSerializer"
+    ],
+    [
+      139,
+      "    permission_classes = [permissions.IsAuthenticated]"
+    ],
+    [
+      140,
+      ""
+    ],
+    [
+      141,
+      ""
+    ],
+    [
+      142,
+      "class PaymentAccountViewSet(viewsets.ReadOnlyModelViewSet):"
+    ],
+    [
+      143,
+      "    queryset = PaymentAccount.objects.filter(is_active=True).select_related(\"bank\")"
+    ],
+    [
+      144,
+      "    serializer_class = PaymentAccountSerializer"
+    ],
+    [
+      145,
+      "    permission_classes = [permissions.IsAuthenticated]"
+    ],
+    [
+      146,
+      ""
+    ],
+    [
+      147,
+      ""
+    ],
+    [
+      148,
+      "class AddressViewSet(viewsets.ModelViewSet):"
+    ],
+    [
+      149,
+      "    serializer_class = AddressSerializer"
+    ],
+    [
+      150,
+      "    permission_classes = [permissions.IsAuthenticated]"
+    ],
+    [
+      151,
+      ""
+    ],
+    [
+      152,
+      "    def get_queryset(self):"
+    ],
+    [
+      153,
+      "        if self.request.user.role != User.Role.CUSTOMER:"
+    ],
+    [
+      154,
+      "            raise PermissionDenied(\"دسترسی نشانی فقط برای مشتری مجاز است.\")"
+    ],
+    [
+      155,
+      "        return Address.objects.filter(user=self.request.user)"
+    ],
+    [
+      156,
+      ""
+    ],
+    [
+      157,
+      "    def perform_create(self, serializer):"
+    ],
+    [
+      158,
+      "        if serializer.validated_data.get(\"is_default\"):"
+    ],
+    [
+      159,
+      "            Address.objects.filter(user=self.request.user).update(is_default=False)"
+    ],
+    [
+      160,
+      "        serializer.save(user=self.request.user)"
+    ],
+    [
+      161,
+      ""
+    ],
+    [
+      162,
+      "    def perform_update(self, serializer):"
+    ],
+    [
+      163,
+      "        if serializer.validated_data.get(\"is_default\"):"
+    ],
+    [
+      164,
+      "            Address.objects.filter(user=self.request.user).update(is_default=False)"
+    ],
+    [
+      165,
+      "        serializer.save()"
+    ],
+    [
+      166,
+      ""
+    ],
+    [
+      167,
+      ""
+    ],
+    [
+      168,
+      "class OrderViewSet(viewsets.ModelViewSet):"
+    ],
+    [
+      169,
+      "    http_method_names = [\"get\", \"post\", \"head\", \"options\"]"
+    ],
+    [
+      170,
+      "    permission_classes = [permissions.IsAuthenticated]"
+    ],
+    [
+      171,
+      ""
+    ],
+    [
+      172,
+      "    def get_queryset(self):"
+    ],
+    [
+      173,
+      "        user = self.request.user"
+    ],
+    [
+      174,
+      "        qs = Order.objects.select_related(\"customer\", \"merchant\", \"courier__user\", \"payment_account__bank\").prefetch_related(\"items\")"
+    ],
+    [
+      175,
+      "        if user.role == User.Role.ADMIN:"
+    ],
+    [
+      176,
+      "            return qs"
+    ],
+    [
+      177,
+      "        if user.role == User.Role.CUSTOMER:"
+    ],
+    [
+      178,
+      "            return qs.filter(customer=user)"
+    ],
+    [
+      179,
+      "        if user.role == User.Role.MERCHANT:"
+    ],
+    [
+      180,
+      "            return qs.filter(merchant__owner=user)"
+    ],
+    [
+      181,
+      "        if user.role == User.Role.COURIER:"
+    ],
+    [
+      182,
+      "            return qs.filter(courier__user=user)"
+    ],
+    [
+      183,
+      "        return qs.none()"
+    ],
+    [
+      184,
+      ""
+    ],
+    [
+      185,
+      "    def get_serializer_class(self):"
+    ],
+    [
+      186,
+      "        return OrderCreateSerializer if self.action == \"create\" else OrderReadSerializer"
+    ],
+    [
+      187,
+      ""
+    ],
+    [
+      188,
+      "    def create(self, request, *args, **kwargs):"
+    ],
+    [
+      189,
+      "        serializer = self.get_serializer(data=request.data)"
+    ],
+    [
+      190,
+      "        serializer.is_valid(raise_exception=True)"
+    ],
+    [
+      191,
+      "        order = serializer.save()"
+    ],
+    [
+      192,
+      "        audit(request.user, \"order.created\", order, {\"code\": order.code})"
+    ],
+    [
+      193,
+      "        return Response(OrderReadSerializer(order, context={\"request\": request}).data, status=status.HTTP_201_CREATED)"
+    ],
+    [
+      194,
+      ""
+    ],
+    [
+      195,
+      "    def _get_order(self, pk):"
+    ],
+    [
+      196,
+      "        return self.get_object()"
+    ],
+    [
+      197,
+      ""
+    ],
+    [
+      198,
+      "    def _status(self, order, new_status, action_name):"
+    ],
+    [
+      199,
+      "        old = order.status"
+    ],
+    [
+      200,
+      "        order.status = new_status"
+    ],
+    [
+      201,
+      "        order.save(update_fields=[\"status\", \"updated_at\"])"
+    ],
+    [
+      202,
+      "        audit(self.request.user, action_name, order, {\"from\": old, \"to\": new_status})"
+    ],
+    [
+      203,
+      "        return Response(OrderReadSerializer(order, context={\"request\": self.request}).data)"
+    ],
+    [
+      204,
+      ""
+    ],
+    [
+      205,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"accept\")"
+    ],
+    [
+      206,
+      "    def accept(self, request, pk=None):"
+    ],
+    [
+      207,
+      "        if request.user.role != User.Role.MERCHANT:"
+    ],
+    [
+      208,
+      "            raise PermissionDenied(\"فقط فروشنده می‌تواند سفارش را تأیید کند.\")"
+    ],
+    [
+      209,
+      "        order = self._get_order(pk)"
+    ],
+    [
+      210,
+      "        if order.status != Order.Status.NEW:"
+    ],
+    [
+      211,
+      "            raise ValidationError(\"این سفارش در وضعیت قابل پذیرش نیست.\")"
+    ],
+    [
+      212,
+      "        return self._status(order, Order.Status.ACCEPTED, \"order.accepted\")"
+    ],
+    [
+      213,
+      ""
+    ],
+    [
+      214,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"reject\")"
+    ],
+    [
+      215,
+      "    def reject(self, request, pk=None):"
+    ],
+    [
+      216,
+      "        if request.user.role != User.Role.MERCHANT:"
+    ],
+    [
+      217,
+      "            raise PermissionDenied(\"فقط فروشنده می‌تواند سفارش را رد کند.\")"
+    ],
+    [
+      218,
+      "        order = self._get_order(pk)"
+    ],
+    [
+      219,
+      "        if order.status not in [Order.Status.NEW, Order.Status.ACCEPTED]:"
+    ],
+    [
+      220,
+      "            raise ValidationError(\"این سفارش در این مرحله قابل رد نیست.\")"
+    ],
+    [
+      221,
+      "        return self._status(order, Order.Status.CANCELLED, \"order.rejected\")"
+    ],
+    [
+      222,
+      ""
+    ],
+    [
+      223,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"prepare\")"
+    ],
+    [
+      224,
+      "    def prepare(self, request, pk=None):"
+    ],
+    [
+      225,
+      "        if request.user.role != User.Role.MERCHANT:"
+    ],
+    [
+      226,
+      "            raise PermissionDenied(\"فقط فروشنده مجاز است.\")"
+    ],
+    [
+      227,
+      "        order = self._get_order(pk)"
+    ],
+    [
+      228,
+      "        if order.status != Order.Status.ACCEPTED:"
+    ],
+    [
+      229,
+      "            raise ValidationError(\"ابتدا سفارش باید تأیید شود.\")"
+    ],
+    [
+      230,
+      "        return self._status(order, Order.Status.PREPARING, \"order.preparing\")"
+    ],
+    [
+      231,
+      ""
+    ],
+    [
+      232,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"ready\")"
+    ],
+    [
+      233,
+      "    def ready(self, request, pk=None):"
+    ],
+    [
+      234,
+      "        if request.user.role != User.Role.MERCHANT:"
+    ],
+    [
+      235,
+      "            raise PermissionDenied(\"فقط فروشنده مجاز است.\")"
+    ],
+    [
+      236,
+      "        order = self._get_order(pk)"
+    ],
+    [
+      237,
+      "        if order.status not in [Order.Status.ACCEPTED, Order.Status.PREPARING]:"
+    ],
+    [
+      238,
+      "            raise ValidationError(\"سفارش در وضعیت آماده‌سازی نیست.\")"
+    ],
+    [
+      239,
+      "        return self._status(order, Order.Status.READY, \"order.ready\")"
+    ],
+    [
+      240,
+      ""
+    ],
+    [
+      241,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"assign-courier\")"
+    ],
+    [
+      242,
+      "    def assign_courier(self, request, pk=None):"
+    ],
+    [
+      243,
+      "        if request.user.role != User.Role.ADMIN:"
+    ],
+    [
+      244,
+      "            raise PermissionDenied(\"فقط مدیریت می‌تواند پیک تخصیص دهد.\")"
+    ],
+    [
+      245,
+      "        order = self._get_order(pk)"
+    ],
+    [
+      246,
+      "        try:"
+    ],
+    [
+      247,
+      "            courier = CourierProfile.objects.select_related(\"user\", \"pos_bank\").get(pk=request.data.get(\"courier_id\"), approval_status=CourierProfile.Approval.APPROVED)"
+    ],
+    [
+      248,
+      "        except CourierProfile.DoesNotExist:"
+    ],
+    [
+      249,
+      "            raise ValidationError({\"courier_id\": \"پیک تأییدشده‌ای با این شناسه پیدا نشد.\"})"
+    ],
+    [
+      250,
+      "        if order.status != Order.Status.READY:"
+    ],
+    [
+      251,
+      "            raise ValidationError(\"فقط سفارش آماده تحویل به پیک قابل تخصیص است.\")"
+    ],
+    [
+      252,
+      "        if order.address_id and order.address.city.strip() != courier.city.strip():"
+    ],
+    [
+      253,
+      "            raise ValidationError(\"شهر پیک با شهر نشانی سفارش مطابقت ندارد.\")"
+    ],
+    [
+      254,
+      "        active_shifts = courier.shifts.filter(is_active=True)"
+    ],
+    [
+      255,
+      "        reference_dt = order.scheduled_for if order.scheduled_for else timezone.now()"
+    ],
+    [
+      256,
+      "        reference_local = timezone.localtime(reference_dt)"
+    ],
+    [
+      257,
+      "        weekday_keys = [\"monday\", \"tuesday\", \"wednesday\", \"thursday\", \"friday\", \"saturday\", \"sunday\"]"
+    ],
+    [
+      258,
+      "        weekday = weekday_keys[reference_local.weekday()]"
+    ],
+    [
+      259,
+      "        shift_matches = False"
+    ],
+    [
+      260,
+      "        for shift in active_shifts:"
+    ],
+    [
+      261,
+      "            if weekday not in (shift.days or []):"
+    ],
+    [
+      262,
+      "                continue"
+    ],
+    [
+      263,
+      "            accepts_slot = ("
+    ],
+    [
+      264,
+      "                shift.accepts_immediate if order.delivery_type == Order.DeliveryType.IMMEDIATE"
+    ],
+    [
+      265,
+      "                else order.delivery_type in (shift.slots or [])"
+    ],
+    [
+      266,
+      "            )"
+    ],
+    [
+      267,
+      "            if not accepts_slot:"
+    ],
+    [
+      268,
+      "                continue"
+    ],
+    [
+      269,
+      "            if shift.starts_at and reference_local.time() < shift.starts_at:"
+    ],
+    [
+      270,
+      "                continue"
+    ],
+    [
+      271,
+      "            if shift.ends_at and reference_local.time() > shift.ends_at:"
+    ],
+    [
+      272,
+      "                continue"
+    ],
+    [
+      273,
+      "            shift_matches = True"
+    ],
+    [
+      274,
+      "            break"
+    ],
+    [
+      275,
+      "        if not shift_matches:"
+    ],
+    [
+      276,
+      "            raise ValidationError(\"این پیک در روز و بازه زمانی سفارش، شیفت فعال و قابل تخصیص ندارد.\")"
+    ],
+    [
+      277,
+      "        order.courier = courier"
+    ],
+    [
+      278,
+      "        order.courier_pos_bank_snapshot = courier.pos_bank.name if courier.pos_bank else \"ثبت نشده\""
+    ],
+    [
+      279,
+      "        order.save(update_fields=[\"courier\", \"courier_pos_bank_snapshot\", \"updated_at\"])"
+    ],
+    [
+      280,
+      "        audit(request.user, \"order.courier_assigned\", order, {\"courier_id\": courier.pk})"
+    ],
+    [
+      281,
+      "        return Response(OrderReadSerializer(order, context={\"request\": request}).data)"
+    ],
+    [
+      282,
+      ""
+    ],
+    [
+      283,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"unassign-courier\")"
+    ],
+    [
+      284,
+      "    def unassign_courier(self, request, pk=None):"
+    ],
+    [
+      285,
+      "        if request.user.role != User.Role.ADMIN:"
+    ],
+    [
+      286,
+      "            raise PermissionDenied(\"فقط مدیریت مجاز است.\")"
+    ],
+    [
+      287,
+      "        order = self._get_order(pk)"
+    ],
+    [
+      288,
+      "        if order.status in [Order.Status.PICKED_UP, Order.Status.DELIVERED]:"
+    ],
+    [
+      289,
+      "            raise ValidationError(\"پس از دریافت سفارش توسط پیک، لغو تخصیص مجاز نیست.\")"
+    ],
+    [
+      290,
+      "        order.courier = None"
+    ],
+    [
+      291,
+      "        order.courier_pos_bank_snapshot = \"\""
+    ],
+    [
+      292,
+      "        order.save(update_fields=[\"courier\", \"courier_pos_bank_snapshot\", \"updated_at\"])"
+    ],
+    [
+      293,
+      "        audit(request.user, \"order.courier_unassigned\", order)"
+    ],
+    [
+      294,
+      "        return Response(OrderReadSerializer(order, context={\"request\": request}).data)"
+    ],
+    [
+      295,
+      ""
+    ],
+    [
+      296,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"accept-job\")"
+    ],
+    [
+      297,
+      "    def accept_job(self, request, pk=None):"
+    ],
+    [
+      298,
+      "        if request.user.role != User.Role.COURIER:"
+    ],
+    [
+      299,
+      "            raise PermissionDenied(\"فقط پیک مجاز است.\")"
+    ],
+    [
+      300,
+      "        order = self._get_order(pk)"
+    ],
+    [
+      301,
+      "        if not order.courier or order.courier.user_id != request.user or order.status != Order.Status.READY:"
+    ],
+    [
+      302,
+      "            raise ValidationError(\"این مأموریت به شما تخصیص نیافته یا آماده پذیرش نیست.\")"
+    ],
+    [
+      303,
+      "        return self._status(order, Order.Status.COURIER_ACCEPTED, \"courier.job_accepted\")"
+    ],
+    [
+      304,
+      ""
+    ],
+    [
+      305,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"pickup\")"
+    ],
+    [
+      306,
+      "    def pickup(self, request, pk=None):"
+    ],
+    [
+      307,
+      "        if request.user.role != User.Role.COURIER:"
+    ],
+    [
+      308,
+      "            raise PermissionDenied(\"فقط پیک مجاز است.\")"
+    ],
+    [
+      309,
+      "        order = self._get_order(pk)"
+    ],
+    [
+      310,
+      "        if not order.courier or order.courier.user_id != request.user or order.status != Order.Status.COURIER_ACCEPTED:"
+    ],
+    [
+      311,
+      "            raise ValidationError(\"ابتدا باید مأموریت را پذیرفته باشید.\")"
+    ],
+    [
+      312,
+      "        return self._status(order, Order.Status.PICKED_UP, \"courier.order_picked_up\")"
+    ],
+    [
+      313,
+      ""
+    ],
+    [
+      314,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"deliver\")"
+    ],
+    [
+      315,
+      "    def deliver(self, request, pk=None):"
+    ],
+    [
+      316,
+      "        if request.user.role != User.Role.COURIER:"
+    ],
+    [
+      317,
+      "            raise PermissionDenied(\"فقط پیک مجاز است.\")"
+    ],
+    [
+      318,
+      "        with transaction.atomic():"
+    ],
+    [
+      319,
+      "            order = Order.objects.select_for_update().select_related(\"courier__user\", \"merchant\").get(pk=pk)"
+    ],
+    [
+      320,
+      "            if not order.courier or order.courier.user_id != request.user or order.status != Order.Status.PICKED_UP:"
+    ],
+    [
+      321,
+      "                raise ValidationError(\"ابتدا سفارش باید توسط همین پیک دریافت شده باشد.\")"
+    ],
+    [
+      322,
+      "            order.status = Order.Status.DELIVERED"
+    ],
+    [
+      323,
+      "            if order.payment_method == Order.PaymentMethod.CASH:"
+    ],
+    [
+      324,
+      "                order.payment_status = Order.PaymentStatus.PAID"
+    ],
+    [
+      325,
+      "                order.cash_collected = True"
+    ],
+    [
+      326,
+      "            elif order.payment_method == Order.PaymentMethod.POS:"
+    ],
+    [
+      327,
+      "                payment_reference = digits(request.data.get(\"payment_reference\", \"\"))[:100]"
+    ],
+    [
+      328,
+      "                if not payment_reference:"
+    ],
+    [
+      329,
+      "                    raise ValidationError({\"payment_reference\": \"برای پرداخت کارت‌خوان، کد پیگیری رسید را ثبت کنید.\"})"
+    ],
+    [
+      330,
+      "                order.payment_reference = payment_reference"
+    ],
+    [
+      331,
+      "                # A courier receipt is evidence for reconciliation, not final bank confirmation."
+    ],
+    [
+      332,
+      "                order.payment_status = Order.PaymentStatus.PENDING"
+    ],
+    [
+      333,
+      "            order.save()"
+    ],
+    [
+      334,
+      "            post_order_finance(order)"
+    ],
+    [
+      335,
+      "            audit(request.user, \"courier.order_delivered\", order)"
+    ],
+    [
+      336,
+      "        return Response(OrderReadSerializer(order, context={\"request\": request}).data)"
+    ],
+    [
+      337,
+      ""
+    ],
+    [
+      338,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"remit-cash\")"
+    ],
+    [
+      339,
+      "    def remit_cash(self, request, pk=None):"
+    ],
+    [
+      340,
+      "        if request.user.role not in [User.Role.COURIER, User.Role.ADMIN]:"
+    ],
+    [
+      341,
+      "            raise PermissionDenied(\"دسترسی مجاز نیست.\")"
+    ],
+    [
+      342,
+      "        order = self._get_order(pk)"
+    ],
+    [
+      343,
+      "        if request.user.role == User.Role.COURIER and (not order.courier or order.courier.user_id != request.user):"
+    ],
+    [
+      344,
+      "            raise PermissionDenied(\"این سفارش متعلق به شما نیست.\")"
+    ],
+    [
+      345,
+      "        if order.payment_method != Order.PaymentMethod.CASH or not order.cash_collected:"
+    ],
+    [
+      346,
+      "            raise ValidationError(\"برای این سفارش وجه نقدی نزد پیک ثبت نشده است.\")"
+    ],
+    [
+      347,
+      "        with transaction.atomic():"
+    ],
+    [
+      348,
+      "            order = Order.objects.select_for_update().get(pk=order.pk)"
+    ],
+    [
+      349,
+      "            order.cash_remitted = True"
+    ],
+    [
+      350,
+      "            order.save(update_fields=[\"cash_remitted\", \"updated_at\"])"
+    ],
+    [
+      351,
+      "            post_cash_remittance(order)"
+    ],
+    [
+      352,
+      "        audit(request.user, \"courier.cash_remitted\", order)"
+    ],
+    [
+      353,
+      "        return Response(OrderReadSerializer(order, context={\"request\": request}).data)"
+    ],
+    [
+      354,
+      ""
+    ],
+    [
+      355,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"confirm-payment\")"
+    ],
+    [
+      356,
+      "    def confirm_payment(self, request, pk=None):"
+    ],
+    [
+      357,
+      "        if request.user.role != User.Role.ADMIN:"
+    ],
+    [
+      358,
+      "            raise PermissionDenied(\"فقط مدیریت می‌تواند انتقال بانکی را تأیید کند.\")"
+    ],
+    [
+      359,
+      "        order = self._get_order(pk)"
+    ],
+    [
+      360,
+      "        if order.payment_method not in [Order.PaymentMethod.TRANSFER, Order.PaymentMethod.POS]:"
+    ],
+    [
+      361,
+      "            raise ValidationError(\"تأیید دستی فقط برای کارت‌به‌کارت یا کارت‌خوان انجام می‌شود.\")"
+    ],
+    [
+      362,
+      "        payment_reference = digits(request.data.get(\"payment_reference\", request.data.get(\"reference\", \"\")))[:100]"
+    ],
+    [
+      363,
+      "        if payment_reference:"
+    ],
+    [
+      364,
+      "            order.payment_reference = payment_reference"
+    ],
+    [
+      365,
+      "        if order.payment_method == Order.PaymentMethod.POS and not order.payment_reference:"
+    ],
+    [
+      366,
+      "            raise ValidationError(\"برای تأیید کارت‌خوان، کد پیگیری تراکنش لازم است.\")"
+    ],
+    [
+      367,
+      "        order.payment_status = Order.PaymentStatus.PAID"
+    ],
+    [
+      368,
+      "        order.save(update_fields=[\"payment_status\", \"payment_reference\", \"updated_at\"])"
+    ],
+    [
+      369,
+      "        post_payment_collection(order)"
+    ],
+    [
+      370,
+      "        audit(request.user, \"order.transfer_confirmed\", order)"
+    ],
+    [
+      371,
+      "        return Response(OrderReadSerializer(order, context={\"request\": request}).data)"
+    ],
+    [
+      372,
+      ""
+    ],
+    [
+      373,
+      ""
+    ],
+    [
+      374,
+      "class CourierProfileView(APIView):"
+    ],
+    [
+      375,
+      "    def get(self, request):"
+    ],
+    [
+      376,
+      "        if request.user.role != User.Role.COURIER:"
+    ],
+    [
+      377,
+      "            raise PermissionDenied(\"این مسیر مخصوص پیک است.\")"
+    ],
+    [
+      378,
+      "        profile = CourierProfile.objects.filter(user=request.user).first()"
+    ],
+    [
+      379,
+      "        return Response(CourierProfileSerializer(profile).data if profile else None)"
+    ],
+    [
+      380,
+      ""
+    ],
+    [
+      381,
+      "    def post(self, request):"
+    ],
+    [
+      382,
+      "        if request.user.role != User.Role.COURIER:"
+    ],
+    [
+      383,
+      "            raise PermissionDenied(\"این مسیر مخصوص پیک است.\")"
+    ],
+    [
+      384,
+      "        profile, created = CourierProfile.objects.get_or_create(user=request.user)"
+    ],
+    [
+      385,
+      "        serializer = CourierProfileSerializer(profile, data=request.data, partial=True, context={\"request\": request})"
+    ],
+    [
+      386,
+      "        serializer.is_valid(raise_exception=True)"
+    ],
+    [
+      387,
+      "        serializer.save(approval_status=CourierProfile.Approval.PENDING if created else profile.approval_status)"
+    ],
+    [
+      388,
+      "        audit(request.user, \"courier.application_submitted\", profile)"
+    ],
+    [
+      389,
+      "        return Response(CourierProfileSerializer(profile).data, status=status.HTTP_201_CREATED if created else 200)"
+    ],
+    [
+      390,
+      ""
+    ],
+    [
+      391,
+      ""
+    ],
+    [
+      392,
+      "class CourierAdminViewSet(viewsets.ReadOnlyModelViewSet):"
+    ],
+    [
+      393,
+      "    serializer_class = CourierProfileSerializer"
+    ],
+    [
+      394,
+      "    permission_classes = [IsAdminRole]"
+    ],
+    [
+      395,
+      "    queryset = CourierProfile.objects.select_related(\"user\", \"pos_bank\").all()"
+    ],
+    [
+      396,
+      ""
+    ],
+    [
+      397,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"approve\")"
+    ],
+    [
+      398,
+      "    def approve(self, request, pk=None):"
+    ],
+    [
+      399,
+      "        profile = self.get_object()"
+    ],
+    [
+      400,
+      "        profile.approval_status = CourierProfile.Approval.APPROVED"
+    ],
+    [
+      401,
+      "        profile.approved_at = timezone.now()"
+    ],
+    [
+      402,
+      "        profile.save(update_fields=[\"approval_status\", \"approved_at\"])"
+    ],
+    [
+      403,
+      "        audit(request.user, \"courier.approved\", profile)"
+    ],
+    [
+      404,
+      "        return Response(CourierProfileSerializer(profile).data)"
+    ],
+    [
+      405,
+      ""
+    ],
+    [
+      406,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"reject\")"
+    ],
+    [
+      407,
+      "    def reject(self, request, pk=None):"
+    ],
+    [
+      408,
+      "        profile = self.get_object()"
+    ],
+    [
+      409,
+      "        profile.approval_status = CourierProfile.Approval.REJECTED"
+    ],
+    [
+      410,
+      "        profile.save(update_fields=[\"approval_status\"])"
+    ],
+    [
+      411,
+      "        audit(request.user, \"courier.rejected\", profile)"
+    ],
+    [
+      412,
+      "        return Response(CourierProfileSerializer(profile).data)"
+    ],
+    [
+      413,
+      ""
+    ],
+    [
+      414,
+      ""
+    ],
+    [
+      415,
+      "class CourierShiftViewSet(viewsets.ModelViewSet):"
+    ],
+    [
+      416,
+      "    serializer_class = CourierShiftSerializer"
+    ],
+    [
+      417,
+      "    permission_classes = [permissions.IsAuthenticated]"
+    ],
+    [
+      418,
+      "    http_method_names = [\"get\", \"post\", \"patch\", \"delete\", \"head\", \"options\"]"
+    ],
+    [
+      419,
+      ""
+    ],
+    [
+      420,
+      "    def get_queryset(self):"
+    ],
+    [
+      421,
+      "        if self.request.user.role != User.Role.COURIER:"
+    ],
+    [
+      422,
+      "            raise PermissionDenied(\"فقط پیک می‌تواند شیفت خود را مدیریت کند.\")"
+    ],
+    [
+      423,
+      "        profile = CourierProfile.objects.filter(user=self.request.user).first()"
+    ],
+    [
+      424,
+      "        return CourierShift.objects.filter(courier=profile) if profile else CourierShift.objects.none()"
+    ],
+    [
+      425,
+      ""
+    ],
+    [
+      426,
+      "    def perform_create(self, serializer):"
+    ],
+    [
+      427,
+      "        profile = CourierProfile.objects.filter(user=self.request.user).first()"
+    ],
+    [
+      428,
+      "        if not profile:"
+    ],
+    [
+      429,
+      "            raise PermissionDenied(\"ابتدا پروفایل پیک را تکمیل کنید.\")"
+    ],
+    [
+      430,
+      "        if profile.approval_status != CourierProfile.Approval.APPROVED:"
+    ],
+    [
+      431,
+      "            raise PermissionDenied(\"ثبت شیفت فقط پس از تأیید پیک مجاز است.\")"
+    ],
+    [
+      432,
+      "        serializer.save(courier=profile)"
+    ],
+    [
+      433,
+      ""
+    ],
+    [
+      434,
+      ""
+    ],
+    [
+      435,
+      "class SubscriptionViewSet(viewsets.ModelViewSet):"
+    ],
+    [
+      436,
+      "    serializer_class = SubscriptionSerializer"
+    ],
+    [
+      437,
+      "    permission_classes = [permissions.IsAuthenticated]"
+    ],
+    [
+      438,
+      "    http_method_names = [\"get\", \"post\", \"patch\", \"delete\", \"head\", \"options\"]"
+    ],
+    [
+      439,
+      ""
+    ],
+    [
+      440,
+      "    def get_queryset(self):"
+    ],
+    [
+      441,
+      "        user = self.request.user"
+    ],
+    [
+      442,
+      "        if user.role == User.Role.ADMIN:"
+    ],
+    [
+      443,
+      "            return Subscription.objects.select_related(\"customer\", \"product\", \"address\")"
+    ],
+    [
+      444,
+      "        if user.role == User.Role.CUSTOMER:"
+    ],
+    [
+      445,
+      "            return Subscription.objects.filter(customer=user).select_related(\"product\", \"address\")"
+    ],
+    [
+      446,
+      "        raise PermissionDenied(\"دسترسی به اشتراک‌ها مجاز نیست.\")"
+    ],
+    [
+      447,
+      ""
+    ],
+    [
+      448,
+      "    def perform_create(self, serializer):"
+    ],
+    [
+      449,
+      "        if self.request.user.role != User.Role.CUSTOMER:"
+    ],
+    [
+      450,
+      "            raise PermissionDenied(\"فقط مشتری می‌تواند اشتراک بسازد.\")"
+    ],
+    [
+      451,
+      "        serializer.save(customer=self.request.user)"
+    ],
+    [
+      452,
+      ""
+    ],
+    [
+      453,
+      ""
+    ],
+    [
+      454,
+      "class SettlementViewSet(viewsets.ReadOnlyModelViewSet):"
+    ],
+    [
+      455,
+      "    serializer_class = SettlementSerializer"
+    ],
+    [
+      456,
+      "    permission_classes = [permissions.IsAuthenticated]"
+    ],
+    [
+      457,
+      "    queryset = Settlement.objects.select_related(\"recipient\", \"order\")"
+    ],
+    [
+      458,
+      ""
+    ],
+    [
+      459,
+      "    def get_queryset(self):"
+    ],
+    [
+      460,
+      "        user = self.request.user"
+    ],
+    [
+      461,
+      "        qs = super().get_queryset()"
+    ],
+    [
+      462,
+      "        if user.role == User.Role.ADMIN:"
+    ],
+    [
+      463,
+      "            return qs"
+    ],
+    [
+      464,
+      "        return qs.filter(recipient=user)"
+    ],
+    [
+      465,
+      ""
+    ],
+    [
+      466,
+      "    @action(detail=True, methods=[\"post\"], url_path=\"mark-paid\")"
+    ],
+    [
+      467,
+      "    def mark_paid(self, request, pk=None):"
+    ],
+    [
+      468,
+      "        if request.user.role != User.Role.ADMIN:"
+    ],
+    [
+      469,
+      "            raise PermissionDenied(\"فقط مدیریت می‌تواند تسویه را پرداخت‌شده ثبت کند.\")"
+    ],
+    [
+      470,
+      "        settlement = self.get_object()"
+    ],
+    [
+      471,
+      "        if settlement.status != Settlement.Status.PENDING:"
+    ],
+    [
+      472,
+      "            raise ValidationError(\"این تسویه در وضعیت انتظار پرداخت نیست.\")"
+    ],
+    [
+      473,
+      "        if settlement.order.payment_status != Order.PaymentStatus.PAID:"
+    ],
+    [
+      474,
+      "            raise ValidationError(\"تا زمان تأیید پرداخت مشتری، تسویه فروشنده یا پیک نباید پرداخت شود.\")"
+    ],
+    [
+      475,
+      "        settlement.status = Settlement.Status.PAID"
+    ],
+    [
+      476,
+      "        settlement.paid_at = timezone.now()"
+    ],
+    [
+      477,
+      "        settlement.reference = str(request.data.get(\"reference\", \"\"))[:100]"
+    ],
+    [
+      478,
+      "        settlement.note = str(request.data.get(\"note\", \"\"))[:250]"
+    ],
+    [
+      479,
+      "        settlement.save(update_fields=[\"status\", \"paid_at\", \"reference\", \"note\"])"
+    ],
+    [
+      480,
+      "        audit(request.user, \"settlement.marked_paid\", settlement, {\"amount\": str(settlement.amount)})"
+    ],
+    [
+      481,
+      "        return Response(SettlementSerializer(settlement).data)"
+    ],
+    [
+      482,
+      ""
+    ],
+    [
+      483,
+      ""
+    ],
+    [
+      484,
+      "class FinanceSummaryView(APIView):"
+    ],
+    [
+      485,
+      "    permission_classes = [IsAdminRole]"
+    ],
+    [
+      486,
+      ""
+    ],
+    [
+      487,
+      "    def get(self, request):"
+    ],
+    [
+      488,
+      "        return Response(serialize_summary(finance_summary()))"
+    ],
+    [
+      489,
+      ""
+    ],
+    [
+      490,
+      ""
+    ],
+    [
+      491,
+      "class PricingConfigView(APIView):"
+    ],
+    [
+      492,
+      "    permission_classes = [IsAdminRole]"
+    ],
+    [
+      493,
+      ""
+    ],
+    [
+      494,
+      "    def get(self, request):"
+    ],
+    [
+      495,
+      "        return Response(PricingConfigSerializer(PricingConfig.current()).data)"
+    ],
+    [
+      496,
+      ""
+    ],
+    [
+      497,
+      "    def patch(self, request):"
+    ],
+    [
+      498,
+      "        config = PricingConfig.current()"
+    ],
+    [
+      499,
+      "        serializer = PricingConfigSerializer(config, data=request.data, partial=True)"
+    ],
+    [
+      500,
+      "        serializer.is_valid(raise_exception=True)"
+    ],
+    [
+      501,
+      "        serializer.save()"
+    ],
+    [
+      502,
+      "        audit(request.user, \"pricing.updated\", config)"
+    ],
+    [
+      503,
+      "        return Response(serializer.data)"
+    ],
+    [
+      504,
+      ""
+    ],
+    [
+      505,
+      ""
+    ],
+    [
+      506,
+      "@api_view([\"GET\"])"
+    ],
+    [
+      507,
+      "@permission_classes([permissions.IsAuthenticated])"
+    ],
+    [
+      508,
+      "def health(request):"
+    ],
+    [
+      509,
+      "    return Response({\"service\": \"nanrah-api\", \"status\": \"ok\", \"version\": \"1.0.0\"})"
+    ],
+    [
+      510,
+      ""
+    ],
+    [
+      511,
+      ""
+    ],
+    [
+      512,
+      "class LedgerEntryViewSet(viewsets.ReadOnlyModelViewSet):"
+    ],
+    [
+      513,
+      "    serializer_class = LedgerEntrySerializer"
+    ],
+    [
+      514,
+      "    permission_classes = [IsAdminRole]"
+    ],
+    [
+      515,
+      "    queryset = LedgerEntry.objects.select_related(\"order\").all()"
+    ],
+    [
+      516,
+      ""
+    ],
+    [
+      517,
+      "    def get_queryset(self):"
+    ],
+    [
+      518,
+      "        qs = super().get_queryset()"
+    ],
+    [
+      519,
+      "        order_code = self.request.query_params.get(\"order\")"
+    ],
+    [
+      520,
+      "        if order_code:"
+    ],
+    [
+      521,
+      "            qs = qs.filter(order__code__icontains=order_code)"
+    ],
+    [
+      522,
+      "        return qs"
+    ]
+  ],
+  "api\\urls.py": [
+    [
+      1,
+      "from django.urls import include, path"
+    ],
+    [
+      2,
+      "from rest_framework.routers import DefaultRouter"
+    ],
+    [
+      3,
+      "from .views import ("
+    ],
+    [
+      4,
+      "    DemoLoginView, LogoutView, MeView, BootstrapView, ProductViewSet, BankViewSet,"
+    ],
+    [
+      5,
+      "    PaymentAccountViewSet, AddressViewSet, OrderViewSet, CourierProfileView,"
+    ],
+    [
+      6,
+      "    CourierAdminViewSet, CourierShiftViewSet, SubscriptionViewSet, SettlementViewSet,"
+    ],
+    [
+      7,
+      "    FinanceSummaryView, PricingConfigView, LedgerEntryViewSet, health,"
+    ],
+    [
+      8,
+      ")"
+    ],
+    [
+      9,
+      ""
+    ],
+    [
+      10,
+      "router = DefaultRouter()"
+    ],
+    [
+      11,
+      "router.register(\"products\", ProductViewSet, basename=\"product\")"
+    ],
+    [
+      12,
+      "router.register(\"banks\", BankViewSet, basename=\"bank\")"
+    ],
+    [
+      13,
+      "router.register(\"payment-accounts\", PaymentAccountViewSet, basename=\"payment-account\")"
+    ],
+    [
+      14,
+      "router.register(\"addresses\", AddressViewSet, basename=\"address\")"
+    ],
+    [
+      15,
+      "router.register(\"orders\", OrderViewSet, basename=\"order\")"
+    ],
+    [
+      16,
+      "router.register(\"couriers\", CourierAdminViewSet, basename=\"courier-admin\")"
+    ],
+    [
+      17,
+      "router.register(\"shifts\", CourierShiftViewSet, basename=\"shift\")"
+    ],
+    [
+      18,
+      "router.register(\"subscriptions\", SubscriptionViewSet, basename=\"subscription\")"
+    ],
+    [
+      19,
+      "router.register(\"settlements\", SettlementViewSet, basename=\"settlement\")"
+    ],
+    [
+      20,
+      "router.register(\"ledger\", LedgerEntryViewSet, basename=\"ledger\")"
+    ],
+    [
+      21,
+      ""
+    ],
+    [
+      22,
+      "urlpatterns = ["
+    ],
+    [
+      23,
+      "    path(\"health/\", health, name=\"api-health\"),"
+    ],
+    [
+      24,
+      "    path(\"auth/login/\", DemoLoginView.as_view(), name=\"api-login\"),"
+    ],
+    [
+      25,
+      "    path(\"auth/logout/\", LogoutView.as_view(), name=\"api-logout\"),"
+    ],
+    [
+      26,
+      "    path(\"auth/me/\", MeView.as_view(), name=\"api-me\"),"
+    ],
+    [
+      27,
+      "    path(\"bootstrap/\", BootstrapView.as_view(), name=\"api-bootstrap\"),"
+    ],
+    [
+      28,
+      "    path(\"courier-profile/\", CourierProfileView.as_view(), name=\"courier-profile\"),"
+    ],
+    [
+      29,
+      "    path(\"finance/summary/\", FinanceSummaryView.as_view(), name=\"finance-summary\"),"
+    ],
+    [
+      30,
+      "    path(\"pricing/\", PricingConfigView.as_view(), name=\"pricing-config\"),"
+    ],
+    [
+      31,
+      "    path(\"\", include(router.urls)),"
+    ],
+    [
+      32,
+      "]"
+    ]
+  ],
+  "api\\services.py": [
+    [
+      1,
+      "from decimal import Decimal"
+    ],
+    [
+      2,
+      "from django.db import transaction"
+    ],
+    [
+      3,
+      "from django.utils import timezone"
+    ],
+    [
+      4,
+      "from .models import LedgerEntry, Order, Settlement, AuditLog"
     ],
     [
       5,
@@ -22,51 +5932,625 @@
     ],
     [
       6,
-      "if not exist .venv\\Scripts\\python.exe ("
+      ""
     ],
     [
       7,
-      "  echo [NANRAH] Virtual environment not found. Running setup first..."
+      "def audit(actor, action, obj, payload=None):"
     ],
     [
       8,
-      "  call setup.bat"
+      "    AuditLog.objects.create("
     ],
     [
       9,
-      "  if errorlevel 1 exit /b 1"
+      "        actor=actor if getattr(actor, \"is_authenticated\", False) else None,"
     ],
     [
       10,
-      ")"
+      "        action=action,"
     ],
     [
       11,
-      "call .venv\\Scripts\\activate.bat"
+      "        object_type=obj.__class__.__name__,"
     ],
     [
       12,
-      "python manage.py migrate"
+      "        object_id=str(obj.pk),"
     ],
     [
       13,
-      "if errorlevel 1 goto run_error"
+      "        payload=payload or {},"
     ],
     [
       14,
-      "python manage.py seed_demo"
+      "    )"
     ],
     [
       15,
-      "if errorlevel 1 goto run_error"
+      ""
     ],
     [
       16,
-      "python manage.py runserver 127.0.0.1:8000"
+      ""
     ],
     [
       17,
-      "exit /b 0"
+      "@transaction.atomic"
+    ],
+    [
+      18,
+      "def post_order_finance(order: Order):"
+    ],
+    [
+      19,
+      "    \"\"\"Post one balanced sale journal and one balanced cost journal exactly once.\"\"\""
+    ],
+    [
+      20,
+      "    order = Order.objects.select_for_update().get(pk=order.pk)"
+    ],
+    [
+      21,
+      "    if order.finance_posted_at:"
+    ],
+    [
+      22,
+      "        return"
+    ],
+    [
+      23,
+      ""
+    ],
+    [
+      24,
+      "    sale_rows = ["
+    ],
+    [
+      25,
+      "        (\"cash_or_receivable\", LedgerEntry.Direction.DEBIT, order.grand_total, \"وجه قابل وصول از مشتری\"),"
+    ],
+    [
+      26,
+      "        (\"merchant_payable\", LedgerEntry.Direction.CREDIT, order.merchant_payable, \"بدهی به فروشنده بازارگاه\"),"
+    ],
+    [
+      27,
+      "        (\"commission_revenue\", LedgerEntry.Direction.CREDIT, order.commission_amount, \"درآمد کمیسیون بازارگاه\"),"
+    ],
+    [
+      28,
+      "        (\"owned_sales_revenue\", LedgerEntry.Direction.CREDIT, order.owned_total, \"فروش اختصاصی نان‌راه\"),"
+    ],
+    [
+      29,
+      "        (\"service_revenue\", LedgerEntry.Direction.CREDIT, order.service_fee, \"درآمد خدمات سفارش\"),"
+    ],
+    [
+      30,
+      "        (\"delivery_revenue\", LedgerEntry.Direction.CREDIT, order.delivery_fee, \"کرایه دریافت‌شده از مشتری\"),"
+    ],
+    [
+      31,
+      "    ]"
+    ],
+    [
+      32,
+      "    for account, direction, amount, description in sale_rows:"
+    ],
+    [
+      33,
+      "        amount = Decimal(amount or 0)"
+    ],
+    [
+      34,
+      "        if amount:"
+    ],
+    [
+      35,
+      "            LedgerEntry.objects.create(order=order, journal=\"sale\", account=account,"
+    ],
+    [
+      36,
+      "                                       direction=direction, amount=amount, description=description)"
+    ],
+    [
+      37,
+      ""
+    ],
+    [
+      38,
+      "    cost_rows = ["
+    ],
+    [
+      39,
+      "        (\"owned_cogs\", LedgerEntry.Direction.DEBIT, order.owned_cogs, \"بهای تمام‌شده نان اختصاصی\"),"
+    ],
+    [
+      40,
+      "        (\"owned_inventory\", LedgerEntry.Direction.CREDIT, order.owned_cogs, \"خروج موجودی نان اختصاصی\"),"
+    ],
+    [
+      41,
+      "        (\"courier_expense\", LedgerEntry.Direction.DEBIT, order.courier_fare, \"هزینه پرداختنی پیک\"),"
+    ],
+    [
+      42,
+      "        (\"courier_payable\", LedgerEntry.Direction.CREDIT, order.courier_fare, \"بدهی کرایه به پیک\"),"
+    ],
+    [
+      43,
+      "        (\"variable_expense\", LedgerEntry.Direction.DEBIT, order.variable_cost, \"هزینه متغیر سفارش\"),"
+    ],
+    [
+      44,
+      "        (\"operating_payable\", LedgerEntry.Direction.CREDIT, order.variable_cost, \"بدهی هزینه متغیر\"),"
+    ],
+    [
+      45,
+      "    ]"
+    ],
+    [
+      46,
+      "    for account, direction, amount, description in cost_rows:"
+    ],
+    [
+      47,
+      "        amount = Decimal(amount or 0)"
+    ],
+    [
+      48,
+      "        if amount:"
+    ],
+    [
+      49,
+      "            LedgerEntry.objects.create(order=order, journal=\"cost\", account=account,"
+    ],
+    [
+      50,
+      "                                       direction=direction, amount=amount, description=description)"
+    ],
+    [
+      51,
+      ""
+    ],
+    [
+      52,
+      "    if order.merchant_payable > 0 and not order.merchant.is_platform_owned:"
+    ],
+    [
+      53,
+      "        Settlement.objects.get_or_create("
+    ],
+    [
+      54,
+      "            kind=Settlement.Kind.MERCHANT, order=order,"
+    ],
+    [
+      55,
+      "            defaults={\"recipient\": order.merchant.owner, \"amount\": order.merchant_payable},"
+    ],
+    [
+      56,
+      "        )"
+    ],
+    [
+      57,
+      "    if order.courier_id and order.courier_fare > 0:"
+    ],
+    [
+      58,
+      "        Settlement.objects.get_or_create("
+    ],
+    [
+      59,
+      "            kind=Settlement.Kind.COURIER, order=order,"
+    ],
+    [
+      60,
+      "            defaults={\"recipient\": order.courier.user, \"amount\": order.courier_fare},"
+    ],
+    [
+      61,
+      "        )"
+    ],
+    [
+      62,
+      ""
+    ],
+    [
+      63,
+      "    order.finance_posted_at = timezone.now()"
+    ],
+    [
+      64,
+      "    order.save(update_fields=[\"finance_posted_at\", \"updated_at\"])"
+    ],
+    [
+      65,
+      "    post_payment_collection(order)"
+    ],
+    [
+      66,
+      ""
+    ],
+    [
+      67,
+      ""
+    ],
+    [
+      68,
+      "@transaction.atomic"
+    ],
+    [
+      69,
+      "def post_payment_collection(order: Order):"
+    ],
+    [
+      70,
+      "    \"\"\"Move customer receivable to the actual collection channel once paid.\"\"\""
+    ],
+    [
+      71,
+      "    order = Order.objects.select_for_update().get(pk=order.pk)"
+    ],
+    [
+      72,
+      "    if not order.finance_posted_at or order.payment_status != Order.PaymentStatus.PAID:"
+    ],
+    [
+      73,
+      "        return"
+    ],
+    [
+      74,
+      "    if LedgerEntry.objects.filter(order=order, journal=\"collection\").exists():"
+    ],
+    [
+      75,
+      "        return"
+    ],
+    [
+      76,
+      "    if order.payment_method == Order.PaymentMethod.CASH:"
+    ],
+    [
+      77,
+      "        account, description = \"cash_held_by_courier\", \"وجه نقد دریافت‌شده و نزد پیک\""
+    ],
+    [
+      78,
+      "    elif order.payment_method == Order.PaymentMethod.POS:"
+    ],
+    [
+      79,
+      "        account, description = \"courier_pos_clearing\", \"وصول از کارت‌خوان پیک\""
+    ],
+    [
+      80,
+      "    else:"
+    ],
+    [
+      81,
+      "        account, description = \"bank_transfer_clearing\", \"وصول کارت‌به‌کارت تأییدشده\""
+    ],
+    [
+      82,
+      "    LedgerEntry.objects.create(order=order, journal=\"collection\", account=account,"
+    ],
+    [
+      83,
+      "                               direction=LedgerEntry.Direction.DEBIT, amount=order.grand_total,"
+    ],
+    [
+      84,
+      "                               description=description)"
+    ],
+    [
+      85,
+      "    LedgerEntry.objects.create(order=order, journal=\"collection\", account=\"customer_receivable\","
+    ],
+    [
+      86,
+      "                               direction=LedgerEntry.Direction.CREDIT, amount=order.grand_total,"
+    ],
+    [
+      87,
+      "                               description=\"تسویه طلب از مشتری\")"
+    ],
+    [
+      88,
+      ""
+    ],
+    [
+      89,
+      ""
+    ],
+    [
+      90,
+      "@transaction.atomic"
+    ],
+    [
+      91,
+      "def post_cash_remittance(order: Order):"
+    ],
+    [
+      92,
+      "    order = Order.objects.select_for_update().get(pk=order.pk)"
+    ],
+    [
+      93,
+      "    if order.payment_method != Order.PaymentMethod.CASH or not order.cash_collected or not order.cash_remitted:"
+    ],
+    [
+      94,
+      "        return"
+    ],
+    [
+      95,
+      "    if LedgerEntry.objects.filter(order=order, journal=\"remittance\").exists():"
+    ],
+    [
+      96,
+      "        return"
+    ],
+    [
+      97,
+      "    LedgerEntry.objects.create(order=order, journal=\"remittance\", account=\"company_cash\","
+    ],
+    [
+      98,
+      "                               direction=LedgerEntry.Direction.DEBIT, amount=order.grand_total,"
+    ],
+    [
+      99,
+      "                               description=\"وجه نقد تحویل‌شده به شرکت\")"
+    ],
+    [
+      100,
+      "    LedgerEntry.objects.create(order=order, journal=\"remittance\", account=\"cash_held_by_courier\","
+    ],
+    [
+      101,
+      "                               direction=LedgerEntry.Direction.CREDIT, amount=order.grand_total,"
+    ],
+    [
+      102,
+      "                               description=\"کاهش وجه نزد پیک\")"
+    ],
+    [
+      103,
+      ""
+    ],
+    [
+      104,
+      ""
+    ],
+    [
+      105,
+      "def finance_summary(queryset=None):"
+    ],
+    [
+      106,
+      "    orders = queryset if queryset is not None else Order.objects.filter(status=Order.Status.DELIVERED)"
+    ],
+    [
+      107,
+      "    orders = orders.filter(status=Order.Status.DELIVERED)"
+    ],
+    [
+      108,
+      "    keys = ["
+    ],
+    [
+      109,
+      "        \"items_total\", \"marketplace_total\", \"owned_total\", \"commission_amount\", \"merchant_payable\","
+    ],
+    [
+      110,
+      "        \"owned_cogs\", \"marketplace_vendor_cost_info\", \"delivery_fee\", \"courier_fare\", \"service_fee\", \"variable_cost\","
+    ],
+    [
+      111,
+      "    ]"
+    ],
+    [
+      112,
+      "    totals = {key: Decimal(\"0\") for key in keys}"
+    ],
+    [
+      113,
+      "    for order in orders:"
+    ],
+    [
+      114,
+      "        for key in keys:"
+    ],
+    [
+      115,
+      "            totals[key] += Decimal(getattr(order, key) or 0)"
+    ],
+    [
+      116,
+      ""
+    ],
+    [
+      117,
+      "    totals[\"platform_revenue\"] = totals[\"owned_total\"] + totals[\"commission_amount\"] + totals[\"service_fee\"] + totals[\"delivery_fee\"]"
+    ],
+    [
+      118,
+      "    totals[\"platform_costs\"] = totals[\"owned_cogs\"] + totals[\"courier_fare\"] + totals[\"variable_cost\"]"
+    ],
+    [
+      119,
+      "    totals[\"contribution_profit\"] = totals[\"platform_revenue\"] - totals[\"platform_costs\"]"
+    ],
+    [
+      120,
+      "    totals[\"logistics_margin\"] = totals[\"delivery_fee\"] - totals[\"courier_fare\"]"
+    ],
+    [
+      121,
+      "    totals[\"gmv\"] = totals[\"items_total\"]"
+    ],
+    [
+      122,
+      "    totals[\"orders_count\"] = orders.count()"
+    ],
+    [
+      123,
+      ""
+    ],
+    [
+      124,
+      "    active = Order.objects.exclude(status__in=[Order.Status.DELIVERED, Order.Status.CANCELLED])"
+    ],
+    [
+      125,
+      "    totals[\"in_progress_orders\"] = active.count()"
+    ],
+    [
+      126,
+      "    totals[\"pending_customer_receivables\"] = sum("
+    ],
+    [
+      127,
+      "        (o.grand_total for o in Order.objects.filter(status=Order.Status.DELIVERED, payment_status=Order.PaymentStatus.PENDING)), Decimal(\"0\")"
+    ],
+    [
+      128,
+      "    )"
+    ],
+    [
+      129,
+      "    totals[\"cash_held_by_couriers\"] = sum("
+    ],
+    [
+      130,
+      "        (o.grand_total for o in Order.objects.filter(status=Order.Status.DELIVERED, payment_method=Order.PaymentMethod.CASH,"
+    ],
+    [
+      131,
+      "                                                      cash_collected=True, cash_remitted=False)), Decimal(\"0\")"
+    ],
+    [
+      132,
+      "    )"
+    ],
+    [
+      133,
+      "    totals[\"pending_merchant_settlements\"] = sum("
+    ],
+    [
+      134,
+      "        (s.amount for s in Settlement.objects.filter(kind=Settlement.Kind.MERCHANT, status=Settlement.Status.PENDING)), Decimal(\"0\")"
+    ],
+    [
+      135,
+      "    )"
+    ],
+    [
+      136,
+      "    totals[\"pending_courier_settlements\"] = sum("
+    ],
+    [
+      137,
+      "        (s.amount for s in Settlement.objects.filter(kind=Settlement.Kind.COURIER, status=Settlement.Status.PENDING)), Decimal(\"0\")"
+    ],
+    [
+      138,
+      "    )"
+    ],
+    [
+      139,
+      "    return totals"
+    ],
+    [
+      140,
+      ""
+    ],
+    [
+      141,
+      ""
+    ],
+    [
+      142,
+      "def serialize_summary(data):"
+    ],
+    [
+      143,
+      "    return {key: int(value) if isinstance(value, Decimal) else value for key, value in data.items()}"
+    ]
+  ],
+  "api\\permissions.py": [
+    [
+      1,
+      "from rest_framework.permissions import BasePermission, SAFE_METHODS"
+    ],
+    [
+      2,
+      "from .models import User"
+    ],
+    [
+      3,
+      ""
+    ],
+    [
+      4,
+      ""
+    ],
+    [
+      5,
+      "class IsAuthenticatedAndActive(BasePermission):"
+    ],
+    [
+      6,
+      "    def has_permission(self, request, view):"
+    ],
+    [
+      7,
+      "        return bool(request.user and request.user.is_authenticated and request.user.is_active)"
+    ],
+    [
+      8,
+      ""
+    ],
+    [
+      9,
+      ""
+    ],
+    [
+      10,
+      "class IsAdminRole(BasePermission):"
+    ],
+    [
+      11,
+      "    def has_permission(self, request, view):"
+    ],
+    [
+      12,
+      "        return bool(request.user and request.user.is_authenticated and request.user.role == User.Role.ADMIN)"
+    ],
+    [
+      13,
+      ""
+    ],
+    [
+      14,
+      ""
+    ],
+    [
+      15,
+      "class IsCustomerRole(BasePermission):"
+    ],
+    [
+      16,
+      "    def has_permission(self, request, view):"
+    ],
+    [
+      17,
+      "        return bool(request.user and request.user.is_authenticated and request.user.role == User.Role.CUSTOMER)"
     ],
     [
       18,
@@ -74,109 +6558,1213 @@
     ],
     [
       19,
-      ":run_error"
+      ""
     ],
     [
       20,
-      "echo [ERROR] Could not prepare the database. Run setup.bat and review the output."
+      "class IsMerchantRole(BasePermission):"
     ],
     [
       21,
-      "pause"
+      "    def has_permission(self, request, view):"
     ],
     [
       22,
-      "exit /b 1"
-    ]
-  ],
-  "init.bat": [
-    [
-      1,
-      "@echo off"
+      "        return bool(request.user and request.user.is_authenticated and request.user.role == User.Role.MERCHANT)"
     ],
     [
-      2,
-      "echo ================================================"
-    ],
-    [
-      3,
-      "echo    Running initialization commands"
-    ],
-    [
-      4,
-      "echo ================================================"
-    ],
-    [
-      5,
+      23,
       ""
     ],
     [
+      24,
+      ""
+    ],
+    [
+      25,
+      "class IsCourierRole(BasePermission):"
+    ],
+    [
+      26,
+      "    def has_permission(self, request, view):"
+    ],
+    [
+      27,
+      "        return bool(request.user and request.user.is_authenticated and request.user.role == User.Role.COURIER)"
+    ]
+  ],
+  "api\\tests.py": [
+    [
+      1,
+      "from decimal import Decimal"
+    ],
+    [
+      2,
+      "from django.test import TestCase, override_settings"
+    ],
+    [
+      3,
+      "from rest_framework.test import APIClient"
+    ],
+    [
+      4,
+      "from .models import User, Bank, Merchant, CourierProfile, Address, Product, Order, LedgerEntry, Settlement, PaymentAccount"
+    ],
+    [
+      5,
+      "from .services import post_order_finance, post_cash_remittance"
+    ],
+    [
       6,
-      "echo [Running terminal commands]"
+      ""
     ],
     [
       7,
-      "python manage.py makemigrations api"
+      ""
     ],
     [
       8,
-      "python manage.py migrate"
+      "class NanrahApiTests(TestCase):"
     ],
     [
       9,
-      "python manage.py load_locations"
+      "    def setUp(self):"
     ],
     [
       10,
-      "python manage.py check"
+      "        self.customer = User.objects.create_user(username=\"09121110001\", mobile=\"09121110001\", full_name=\"مشتری تست\", role=\"customer\", password=\"test\")"
     ],
     [
       11,
-      "python manage.py test api"
+      "        self.seller = User.objects.create_user(username=\"09121110002\", mobile=\"09121110002\", full_name=\"فروشنده تست\", role=\"merchant\", password=\"test\")"
     ],
     [
       12,
-      ""
+      "        self.admin = User.objects.create_user(username=\"09121110003\", mobile=\"09121110003\", full_name=\"مدیر تست\", role=\"admin\", password=\"test\")"
     ],
     [
       13,
-      "echo ================================================"
+      "        self.courier_user = User.objects.create_user(username=\"09121110004\", mobile=\"09121110004\", full_name=\"پیک تست\", role=\"courier\", password=\"test\")"
     ],
     [
       14,
-      "echo    All commands executed successfully."
+      "        self.bank = Bank.objects.create(name=\"بانک تست\")"
     ],
     [
       15,
-      "echo ================================================"
+      "        self.merchant = Merchant.objects.create(owner=self.seller, name=\"نانوایی تست\")"
     ],
     [
       16,
-      "pause"
+      "        self.courier = CourierProfile.objects.create(user=self.courier_user, approval_status=\"approved\", pos_bank=self.bank)"
+    ],
+    [
+      17,
+      "        self.address = Address.objects.create(user=self.customer, title=\"خانه\", city=\"تهران\", address_line=\"خیابان تست\")"
+    ],
+    [
+      18,
+      "        self.product = Product.objects.create(merchant=self.merchant, name=\"سنگک تست\", category=\"سنتی\", price=Decimal(\"50000\"), cost=Decimal(\"30000\"), sales_mode=\"marketplace\", commission_rate=Decimal(\"10\"))"
+    ],
+    [
+      19,
+      "        self.client = APIClient()"
+    ],
+    [
+      20,
+      ""
+    ],
+    [
+      21,
+      "    def test_customer_can_create_single_seller_order(self):"
+    ],
+    [
+      22,
+      "        self.client.force_authenticate(self.customer)"
+    ],
+    [
+      23,
+      "        response = self.client.post(\"/api/orders/\", {"
+    ],
+    [
+      24,
+      "            \"items\": [{\"product_id\": self.product.pk, \"quantity\": 2}],"
+    ],
+    [
+      25,
+      "            \"address_id\": self.address.pk, \"delivery_type\": \"immediate\", \"payment_method\": \"cash\","
+    ],
+    [
+      26,
+      "        }, format=\"json\")"
+    ],
+    [
+      27,
+      "        self.assertEqual(response.status_code, 201, response.data)"
+    ],
+    [
+      28,
+      "        order = Order.objects.get(code=response.data[\"code\"])"
+    ],
+    [
+      29,
+      "        self.assertEqual(order.marketplace_total, Decimal(\"100000\"))"
+    ],
+    [
+      30,
+      "        self.assertEqual(order.commission_amount, Decimal(\"10000\"))"
+    ],
+    [
+      31,
+      "        self.assertEqual(order.merchant_payable, Decimal(\"90000\"))"
+    ],
+    [
+      32,
+      "        self.assertNotIn(\"commission_amount\", response.data)  # Internal platform margin stays private."
+    ],
+    [
+      33,
+      ""
+    ],
+    [
+      34,
+      "    def test_pos_payment_requires_admin_confirmation_after_courier_receipt(self):"
+    ],
+    [
+      35,
+      "        order = Order.objects.create("
+    ],
+    [
+      36,
+      "            customer=self.customer, merchant=self.merchant, courier=self.courier,"
+    ],
+    [
+      37,
+      "            address=self.address, address_snapshot=\"تهران، خیابان تست\", delivery_type=\"lunch\","
+    ],
+    [
+      38,
+      "            payment_method=\"pos\", items_total=Decimal(\"50000\"), marketplace_total=Decimal(\"50000\"),"
+    ],
+    [
+      39,
+      "            commission_amount=Decimal(\"5000\"), merchant_payable=Decimal(\"45000\"),"
+    ],
+    [
+      40,
+      "            delivery_fee=Decimal(\"35000\"), courier_fare=Decimal(\"27000\"), service_fee=Decimal(\"8000\"),"
+    ],
+    [
+      41,
+      "            variable_cost=Decimal(\"4000\"), grand_total=Decimal(\"93000\"), status=\"picked_up\","
+    ],
+    [
+      42,
+      "        )"
+    ],
+    [
+      43,
+      "        self.client.force_authenticate(self.courier_user)"
+    ],
+    [
+      44,
+      "        delivered = self.client.post(f\"/api/orders/{order.pk}/deliver/\", {\"payment_reference\": \"123456\"}, format=\"json\")"
+    ],
+    [
+      45,
+      "        self.assertEqual(delivered.status_code, 200, delivered.data)"
+    ],
+    [
+      46,
+      "        order.refresh_from_db()"
+    ],
+    [
+      47,
+      "        self.assertEqual(order.payment_status, Order.PaymentStatus.PENDING)"
+    ],
+    [
+      48,
+      "        self.assertEqual(order.payment_reference, \"123456\")"
+    ],
+    [
+      49,
+      "        self.assertFalse(LedgerEntry.objects.filter(order=order, journal=\"collection\").exists())"
+    ],
+    [
+      50,
+      ""
+    ],
+    [
+      51,
+      "        self.client.force_authenticate(self.admin)"
+    ],
+    [
+      52,
+      "        confirmed = self.client.post(f\"/api/orders/{order.pk}/confirm-payment/\", {}, format=\"json\")"
+    ],
+    [
+      53,
+      "        self.assertEqual(confirmed.status_code, 200, confirmed.data)"
+    ],
+    [
+      54,
+      "        order.refresh_from_db()"
+    ],
+    [
+      55,
+      "        self.assertEqual(order.payment_status, Order.PaymentStatus.PAID)"
+    ],
+    [
+      56,
+      "        self.assertEqual(LedgerEntry.objects.filter(order=order, journal=\"collection\").count(), 2)"
+    ],
+    [
+      57,
+      ""
+    ],
+    [
+      58,
+      "    def test_customer_cannot_view_admin_finance(self):"
+    ],
+    [
+      59,
+      "        self.client.force_authenticate(self.customer)"
+    ],
+    [
+      60,
+      "        response = self.client.get(\"/api/finance/summary/\")"
+    ],
+    [
+      61,
+      "        self.assertEqual(response.status_code, 403)"
+    ],
+    [
+      62,
+      ""
+    ],
+    [
+      63,
+      "    def test_finance_journals_balance_and_are_idempotent(self):"
+    ],
+    [
+      64,
+      "        order = Order.objects.create("
+    ],
+    [
+      65,
+      "            customer=self.customer, merchant=self.merchant, courier=self.courier,"
+    ],
+    [
+      66,
+      "            address=self.address, address_snapshot=\"تهران، خیابان تست\", delivery_type=\"lunch\","
+    ],
+    [
+      67,
+      "            payment_method=\"cash\", items_total=Decimal(\"100000\"), marketplace_total=Decimal(\"100000\"),"
+    ],
+    [
+      68,
+      "            commission_amount=Decimal(\"10000\"), merchant_payable=Decimal(\"90000\"),"
+    ],
+    [
+      69,
+      "            delivery_fee=Decimal(\"35000\"), courier_fare=Decimal(\"27000\"), service_fee=Decimal(\"8000\"),"
+    ],
+    [
+      70,
+      "            variable_cost=Decimal(\"4000\"), grand_total=Decimal(\"143000\"), status=\"delivered\", cash_collected=True, payment_status=\"paid\","
+    ],
+    [
+      71,
+      "        )"
+    ],
+    [
+      72,
+      "        post_order_finance(order)"
+    ],
+    [
+      73,
+      "        first_count = LedgerEntry.objects.filter(order=order).count()"
+    ],
+    [
+      74,
+      "        post_order_finance(order)"
+    ],
+    [
+      75,
+      "        self.assertEqual(LedgerEntry.objects.filter(order=order).count(), first_count)"
+    ],
+    [
+      76,
+      "        for journal in [\"sale\", \"cost\", \"collection\"]:"
+    ],
+    [
+      77,
+      "            entries = LedgerEntry.objects.filter(order=order, journal=journal)"
+    ],
+    [
+      78,
+      "            debit = sum((e.amount for e in entries if e.direction == \"debit\"), Decimal(\"0\"))"
+    ],
+    [
+      79,
+      "            credit = sum((e.amount for e in entries if e.direction == \"credit\"), Decimal(\"0\"))"
+    ],
+    [
+      80,
+      "            self.assertEqual(debit, credit)"
+    ],
+    [
+      81,
+      "        self.assertEqual(Settlement.objects.filter(order=order).count(), 2)"
+    ],
+    [
+      82,
+      "        order.cash_remitted = True"
+    ],
+    [
+      83,
+      "        order.save(update_fields=[\"cash_remitted\"])"
+    ],
+    [
+      84,
+      "        post_cash_remittance(order)"
+    ],
+    [
+      85,
+      "        remit = LedgerEntry.objects.filter(order=order, journal=\"remittance\")"
+    ],
+    [
+      86,
+      "        self.assertEqual(remit.count(), 2)"
+    ],
+    [
+      87,
+      "        self.assertEqual(sum((e.amount for e in remit if e.direction == \"debit\"), Decimal(\"0\")), sum((e.amount for e in remit if e.direction == \"credit\"), Decimal(\"0\")))"
+    ],
+    [
+      88,
+      ""
+    ],
+    [
+      89,
+      ""
+    ],
+    [
+      90,
+      "@override_settings(DEBUG=True, DEMO_OTP=\"1234\")"
+    ],
+    [
+      91,
+      "class DemoAuthTests(TestCase):"
+    ],
+    [
+      92,
+      "    def test_demo_login_returns_token_for_seeded_user(self):"
+    ],
+    [
+      93,
+      "        user = User.objects.create_user(username=\"09121230001\", mobile=\"09121230001\", full_name=\"دمو\", role=\"customer\", password=\"test\")"
+    ],
+    [
+      94,
+      "        client = APIClient()"
+    ],
+    [
+      95,
+      "        response = client.post(\"/api/auth/login/\", {\"mobile\": user.mobile, \"role\": \"customer\", \"otp\": \"1234\"}, format=\"json\")"
+    ],
+    [
+      96,
+      "        self.assertEqual(response.status_code, 200)"
+    ],
+    [
+      97,
+      "        self.assertIn(\"token\", response.data)"
     ]
   ],
-  "requirements.txt": [
+  "api\\apps.py": [
     [
       1,
-      "Django==6.1.3"
+      "from django.apps import AppConfig"
     ],
     [
       2,
-      "djangorestframework==3.18.3"
-    ]
-  ],
-  "manage.py": [
-    [
-      1,
-      "#!/usr/bin/env python"
-    ],
-    [
-      2,
-      "import os"
+      ""
     ],
     [
       3,
-      "import sys"
+      "class ApiConfig(AppConfig):"
+    ],
+    [
+      4,
+      "    default_auto_field = \"django.db.models.BigAutoField\""
+    ],
+    [
+      5,
+      "    name = \"api\""
+    ],
+    [
+      6,
+      "    verbose_name = \"API نان‌راه\""
+    ]
+  ],
+  "config\\settings.py": [
+    [
+      1,
+      "import os"
+    ],
+    [
+      2,
+      "from pathlib import Path"
+    ],
+    [
+      3,
+      ""
+    ],
+    [
+      4,
+      "BASE_DIR = Path(__file__).resolve().parent.parent"
+    ],
+    [
+      5,
+      "# Minimal .env support without an extra dependency."
+    ],
+    [
+      6,
+      "env_file = BASE_DIR / \".env\""
+    ],
+    [
+      7,
+      "if env_file.exists():"
+    ],
+    [
+      8,
+      "    for line in env_file.read_text(encoding=\"utf-8\").splitlines():"
+    ],
+    [
+      9,
+      "        line = line.strip()"
+    ],
+    [
+      10,
+      "        if line and not line.startswith(\"#\") and \"=\" in line:"
+    ],
+    [
+      11,
+      "            key, value = line.split(\"=\", 1)"
+    ],
+    [
+      12,
+      "            os.environ.setdefault(key.strip(), value.strip().strip('\"').strip(\"'\"))"
+    ],
+    [
+      13,
+      "SECRET_KEY = os.environ.get(\"DJANGO_SECRET_KEY\", \"dev-only-change-this-secret-key-for-production\")"
+    ],
+    [
+      14,
+      "DEBUG = os.environ.get(\"DJANGO_DEBUG\", \"1\") == \"1\""
+    ],
+    [
+      15,
+      "ALLOWED_HOSTS = [h.strip() for h in os.environ.get(\"DJANGO_ALLOWED_HOSTS\", \"127.0.0.1,localhost\").split(\",\") if h.strip()]"
+    ],
+    [
+      16,
+      "DEMO_OTP = os.environ.get(\"NANRAH_DEMO_OTP\", \"1234\")"
+    ],
+    [
+      17,
+      ""
+    ],
+    [
+      18,
+      "INSTALLED_APPS = ["
+    ],
+    [
+      19,
+      "    \"django.contrib.admin\","
+    ],
+    [
+      20,
+      "    \"django.contrib.auth\","
+    ],
+    [
+      21,
+      "    \"django.contrib.contenttypes\","
+    ],
+    [
+      22,
+      "    \"django.contrib.sessions\","
+    ],
+    [
+      23,
+      "    \"django.contrib.messages\","
+    ],
+    [
+      24,
+      "    \"django.contrib.staticfiles\","
+    ],
+    [
+      25,
+      "    \"rest_framework\","
+    ],
+    [
+      26,
+      "    \"rest_framework.authtoken\","
+    ],
+    [
+      27,
+      "    \"api.apps.ApiConfig\","
+    ],
+    [
+      28,
+      "]"
+    ],
+    [
+      29,
+      ""
+    ],
+    [
+      30,
+      "MIDDLEWARE = ["
+    ],
+    [
+      31,
+      "    \"django.middleware.security.SecurityMiddleware\","
+    ],
+    [
+      32,
+      "    \"django.contrib.sessions.middleware.SessionMiddleware\","
+    ],
+    [
+      33,
+      "    \"django.middleware.common.CommonMiddleware\","
+    ],
+    [
+      34,
+      "    \"django.middleware.csrf.CsrfViewMiddleware\","
+    ],
+    [
+      35,
+      "    \"django.contrib.auth.middleware.AuthenticationMiddleware\","
+    ],
+    [
+      36,
+      "    \"django.contrib.messages.middleware.MessageMiddleware\","
+    ],
+    [
+      37,
+      "    \"django.middleware.clickjacking.XFrameOptionsMiddleware\","
+    ],
+    [
+      38,
+      "]"
+    ],
+    [
+      39,
+      ""
+    ],
+    [
+      40,
+      "ROOT_URLCONF = \"config.urls\""
+    ],
+    [
+      41,
+      "TEMPLATES = [{"
+    ],
+    [
+      42,
+      "    \"BACKEND\": \"django.template.backends.django.DjangoTemplates\","
+    ],
+    [
+      43,
+      "    \"DIRS\": [],"
+    ],
+    [
+      44,
+      "    \"APP_DIRS\": True,"
+    ],
+    [
+      45,
+      "    \"OPTIONS\": {\"context_processors\": ["
+    ],
+    [
+      46,
+      "        \"django.template.context_processors.debug\","
+    ],
+    [
+      47,
+      "        \"django.template.context_processors.request\","
+    ],
+    [
+      48,
+      "        \"django.contrib.auth.context_processors.auth\","
+    ],
+    [
+      49,
+      "        \"django.contrib.messages.context_processors.messages\","
+    ],
+    [
+      50,
+      "    ]},"
+    ],
+    [
+      51,
+      "}]"
+    ],
+    [
+      52,
+      "WSGI_APPLICATION = \"config.wsgi.application\""
+    ],
+    [
+      53,
+      "ASGI_APPLICATION = \"config.asgi.application\""
+    ],
+    [
+      54,
+      ""
+    ],
+    [
+      55,
+      "DATABASES = {"
+    ],
+    [
+      56,
+      "    \"default\": {"
+    ],
+    [
+      57,
+      "        \"ENGINE\": \"django.db.backends.sqlite3\","
+    ],
+    [
+      58,
+      "        \"NAME\": os.environ.get(\"NANRAH_DB_NAME\", str(BASE_DIR / \"db.sqlite3\")),"
+    ],
+    [
+      59,
+      "        \"OPTIONS\": {\"timeout\": 20},"
+    ],
+    [
+      60,
+      "    }"
+    ],
+    [
+      61,
+      "}"
+    ],
+    [
+      62,
+      ""
+    ],
+    [
+      63,
+      "AUTH_USER_MODEL = \"api.User\""
+    ],
+    [
+      64,
+      "AUTH_PASSWORD_VALIDATORS = []"
+    ],
+    [
+      65,
+      "LANGUAGE_CODE = \"fa-ir\""
+    ],
+    [
+      66,
+      "TIME_ZONE = \"Asia/Tehran\""
+    ],
+    [
+      67,
+      "USE_I18N = True"
+    ],
+    [
+      68,
+      "USE_TZ = True"
+    ],
+    [
+      69,
+      ""
+    ],
+    [
+      70,
+      "STATIC_URL = \"/static/\""
+    ],
+    [
+      71,
+      "STATIC_ROOT = BASE_DIR / \"staticfiles\""
+    ],
+    [
+      72,
+      "DEFAULT_AUTO_FIELD = \"django.db.models.BigAutoField\""
+    ],
+    [
+      73,
+      ""
+    ],
+    [
+      74,
+      "REST_FRAMEWORK = {"
+    ],
+    [
+      75,
+      "    \"DEFAULT_AUTHENTICATION_CLASSES\": ["
+    ],
+    [
+      76,
+      "        \"rest_framework.authentication.TokenAuthentication\","
+    ],
+    [
+      77,
+      "        \"rest_framework.authentication.SessionAuthentication\","
+    ],
+    [
+      78,
+      "    ],"
+    ],
+    [
+      79,
+      "    \"DEFAULT_PERMISSION_CLASSES\": [\"rest_framework.permissions.IsAuthenticated\"],"
+    ],
+    [
+      80,
+      "    \"DEFAULT_RENDERER_CLASSES\": ["
+    ],
+    [
+      81,
+      "        \"rest_framework.renderers.JSONRenderer\","
+    ],
+    [
+      82,
+      "        \"rest_framework.renderers.BrowsableAPIRenderer\","
+    ],
+    [
+      83,
+      "    ],"
+    ],
+    [
+      84,
+      "    \"DEFAULT_PAGINATION_CLASS\": \"rest_framework.pagination.PageNumberPagination\","
+    ],
+    [
+      85,
+      "    \"PAGE_SIZE\": 50,"
+    ],
+    [
+      86,
+      "}"
+    ],
+    [
+      87,
+      ""
+    ],
+    [
+      88,
+      "# HTTPS/security headers should be configured by the production reverse proxy."
+    ],
+    [
+      89,
+      "SESSION_COOKIE_HTTPONLY = True"
+    ],
+    [
+      90,
+      "CSRF_COOKIE_HTTPONLY = False"
+    ],
+    [
+      91,
+      "SECURE_CONTENT_TYPE_NOSNIFF = True"
+    ],
+    [
+      92,
+      "X_FRAME_OPTIONS = \"DENY\""
+    ]
+  ],
+  "api\\management\\commands\\seed_demo.py": [
+    [
+      1,
+      "from decimal import Decimal"
+    ],
+    [
+      2,
+      "from django.core.management.base import BaseCommand"
+    ],
+    [
+      3,
+      "from django.db import transaction"
+    ],
+    [
+      4,
+      "from api.models import User, Bank, PaymentAccount, Merchant, CourierProfile, Address, Product, PricingConfig, CourierShift"
+    ],
+    [
+      5,
+      ""
+    ],
+    [
+      6,
+      ""
+    ],
+    [
+      7,
+      "class Command(BaseCommand):"
+    ],
+    [
+      8,
+      "    help = \"ایجاد داده‌های نمایشی نان‌راه (کاربران، بانک‌ها، نانوایی‌ها و محصولات)\""
+    ],
+    [
+      9,
+      ""
+    ],
+    [
+      10,
+      "    @transaction.atomic"
+    ],
+    [
+      11,
+      "    def handle(self, *args, **options):"
+    ],
+    [
+      12,
+      "        bank_data = [\"بانک ملت\", \"بانک ملی\", \"بانک سامان\", \"بانک تجارت\", \"بانک پاسارگاد\"]"
+    ],
+    [
+      13,
+      "        banks = {name: Bank.objects.get_or_create(name=name)[0] for name in bank_data}"
+    ],
+    [
+      14,
+      ""
+    ],
+    [
+      15,
+      "        users = ["
+    ],
+    [
+      16,
+      "            (\"09121234567\", \"مریم رضایی\", User.Role.CUSTOMER),"
+    ],
+    [
+      17,
+      "            (\"09120000002\", \"نانوایی بهار\", User.Role.MERCHANT),"
+    ],
+    [
+      18,
+      "            (\"09120000003\", \"علی کریمی\", User.Role.COURIER),"
+    ],
+    [
+      19,
+      "            (\"09120000004\", \"مدیر نان‌راه\", User.Role.ADMIN),"
+    ],
+    [
+      20,
+      "            (\"09120000006\", \"مهسا احمدی\", User.Role.COURIER),"
+    ],
+    [
+      21,
+      "        ]"
+    ],
+    [
+      22,
+      "        saved = {}"
+    ],
+    [
+      23,
+      "        for mobile, name, role in users:"
+    ],
+    [
+      24,
+      "            user, created = User.objects.get_or_create(mobile=mobile, defaults={"
+    ],
+    [
+      25,
+      "                \"username\": mobile, \"full_name\": name, \"role\": role, \"is_active\": True,"
+    ],
+    [
+      26,
+      "            })"
+    ],
+    [
+      27,
+      "            if created:"
+    ],
+    [
+      28,
+      "                user.set_unusable_password()"
+    ],
+    [
+      29,
+      "                user.save(update_fields=[\"password\"])"
+    ],
+    [
+      30,
+      "            saved[mobile] = user"
+    ],
+    [
+      31,
+      ""
+    ],
+    [
+      32,
+      "        merchant, _ = Merchant.objects.get_or_create(owner=saved[\"09120000002\"], defaults={"
+    ],
+    [
+      33,
+      "            \"name\": \"نانوایی بهار\", \"city\": \"تهران\", \"address\": \"تهران، خیابان ولیعصر\", \"is_platform_owned\": False,"
+    ],
+    [
+      34,
+      "        })"
+    ],
+    [
+      35,
+      "        owned_user, _ = User.objects.get_or_create(mobile=\"09120000007\", defaults={"
+    ],
+    [
+      36,
+      "            \"username\": \"09120000007\", \"full_name\": \"فروشگاه نان‌راه\", \"role\": User.Role.MERCHANT,"
+    ],
+    [
+      37,
+      "        })"
+    ],
+    [
+      38,
+      "        if not owned_user.has_usable_password():"
+    ],
+    [
+      39,
+      "            owned_user.set_unusable_password(); owned_user.save()"
+    ],
+    [
+      40,
+      "        owned_merchant, _ = Merchant.objects.get_or_create(owner=owned_user, defaults={"
+    ],
+    [
+      41,
+      "            \"name\": \"فروشگاه نان‌راه\", \"city\": \"تهران\", \"address\": \"مرکز توزیع نان‌راه\", \"is_platform_owned\": True,"
+    ],
+    [
+      42,
+      "        })"
+    ],
+    [
+      43,
+      ""
+    ],
+    [
+      44,
+      "        PaymentAccount.objects.get_or_create(bank=banks[\"بانک ملت\"], card_masked=\"6104-33**-****-7821\", defaults={"
+    ],
+    [
+      45,
+      "            \"title\": \"حساب دریافت نان‌راه\", \"owner_name\": \"شرکت نان‌راه\","
+    ],
+    [
+      46,
+      "        })"
+    ],
+    [
+      47,
+      "        PaymentAccount.objects.get_or_create(bank=banks[\"بانک سامان\"], card_masked=\"6219-86**-****-9034\", defaults={"
+    ],
+    [
+      48,
+      "            \"title\": \"حساب دوم نان‌راه\", \"owner_name\": \"شرکت نان‌راه\","
+    ],
+    [
+      49,
+      "        })"
+    ],
+    [
+      50,
+      ""
+    ],
+    [
+      51,
+      "        courier, _ = CourierProfile.objects.get_or_create(user=saved[\"09120000003\"], defaults={"
+    ],
+    [
+      52,
+      "            \"city\": \"تهران\", \"approval_status\": CourierProfile.Approval.APPROVED,"
+    ],
+    [
+      53,
+      "            \"pos_bank\": banks[\"بانک ملت\"], \"vehicle_type\": \"موتورسیکلت\","
+    ],
+    [
+      54,
+      "        })"
+    ],
+    [
+      55,
+      "        pending, _ = CourierProfile.objects.get_or_create(user=saved[\"09120000006\"], defaults={"
+    ],
+    [
+      56,
+      "            \"city\": \"تهران\", \"approval_status\": CourierProfile.Approval.PENDING,"
+    ],
+    [
+      57,
+      "            \"pos_bank\": banks[\"بانک سامان\"], \"vehicle_type\": \"موتورسیکلت\","
+    ],
+    [
+      58,
+      "        })"
+    ],
+    [
+      59,
+      "        CourierShift.objects.get_or_create(courier=courier, defaults={"
+    ],
+    [
+      60,
+      "            \"days\": [\"saturday\", \"sunday\", \"monday\", \"tuesday\", \"wednesday\", \"thursday\", \"friday\"],"
+    ],
+    [
+      61,
+      "            \"slots\": [\"morning\", \"lunch\", \"dinner\"], \"accepts_immediate\": True, \"is_active\": True,"
+    ],
+    [
+      62,
+      "        })"
+    ],
+    [
+      63,
+      ""
+    ],
+    [
+      64,
+      "        Address.objects.get_or_create(user=saved[\"09121234567\"], title=\"خانه\", defaults={"
+    ],
+    [
+      65,
+      "            \"city\": \"تهران\", \"address_line\": \"خیابان ولیعصر، بالاتر از پارک ساعی، کوچه سرو، پلاک ۲۴\","
+    ],
+    [
+      66,
+      "            \"details\": \"طبقه سوم، واحد ۶\", \"is_default\": True,"
+    ],
+    [
+      67,
+      "        })"
+    ],
+    [
+      68,
+      "        Address.objects.get_or_create(user=saved[\"09121234567\"], title=\"محل کار\", defaults={"
+    ],
+    [
+      69,
+      "            \"city\": \"تهران\", \"address_line\": \"خیابان مطهری، خیابان مفتح، پلاک ۱۱۸\","
+    ],
+    [
+      70,
+      "            \"details\": \"تحویل به پذیرش\", \"is_default\": False,"
+    ],
+    [
+      71,
+      "        })"
+    ],
+    [
+      72,
+      ""
+    ],
+    [
+      73,
+      "        products = ["
+    ],
+    [
+      74,
+      "            (merchant, \"نان سنگک سنتی\", \"سنتی\", 42000, 25500, \"marketplace\", 8.5, \"https://images.unsplash.com/photo-1585478259715-876acc5be8eb?auto=format&fit=crop&w=900&q=82\", \"عدد\", \"حدود ۵۰۰ گرم\"),"
+    ],
+    [
+      75,
+      "            (merchant, \"نان بربری کنجدی\", \"سنتی\", 35000, 20500, \"marketplace\", 8.5, \"https://images.unsplash.com/photo-1608198093002-ad4e005484df?auto=format&fit=crop&w=900&q=82\", \"عدد\", \"حدود ۴۲۰ گرم\"),"
+    ],
+    [
+      76,
+      "            (merchant, \"نان تافتون\", \"سنتی\", 19000, 10500, \"marketplace\", 8.5, \"https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=900&q=82\", \"عدد\", \"حدود ۲۲۰ گرم\"),"
+    ],
+    [
+      77,
+      "            (owned_merchant, \"نان تست سبوس‌دار\", \"فانتزی\", 89000, 47000, \"owned\", 0, \"https://images.unsplash.com/photo-1598373182133-52452f7691ef?auto=format&fit=crop&w=900&q=82\", \"بسته\", \"۶۰۰ گرم\"),"
+    ],
+    [
+      78,
+      "            (owned_merchant, \"نان جو و تخمه\", \"تخصصی\", 76000, 39500, \"owned\", 0, \"https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=82\", \"بسته\", \"۴۵۰ گرم\"),"
+    ],
+    [
+      79,
+      "            (merchant, \"کراسان کره‌ای\", \"فانتزی\", 65000, 37000, \"marketplace\", 10, \"https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=82\", \"عدد\", \"حدود ۹۰ گرم\"),"
+    ],
+    [
+      80,
+      "        ]"
+    ],
+    [
+      81,
+      "        for m, name, category, price, cost, mode, commission, image, unit, weight in products:"
+    ],
+    [
+      82,
+      "            Product.objects.get_or_create(merchant=m, name=name, defaults={"
+    ],
+    [
+      83,
+      "                \"category\": category, \"price\": Decimal(price), \"cost\": Decimal(cost),"
+    ],
+    [
+      84,
+      "                \"sales_mode\": mode, \"commission_rate\": Decimal(str(commission)),"
+    ],
+    [
+      85,
+      "                \"image_url\": image, \"unit\": unit, \"weight_label\": weight,"
+    ],
+    [
+      86,
+      "                \"description\": \"پخت تازه با مشخصات و قیمت نمونه برای آزمایش فرایند سفارش.\","
+    ],
+    [
+      87,
+      "                \"is_available\": True,"
+    ],
+    [
+      88,
+      "            })"
+    ],
+    [
+      89,
+      ""
+    ],
+    [
+      90,
+      "        PricingConfig.current()"
+    ],
+    [
+      91,
+      "        self.stdout.write(self.style.SUCCESS(\"داده‌های نمونه نان‌راه بررسی و موارد مفقود ایجاد شدند.\"))"
+    ],
+    [
+      92,
+      "        self.stdout.write(\"کد ورود نمایشی: 1234\")"
+    ],
+    [
+      93,
+      "        self.stdout.write(\"مشتری: 09121234567 | فروشنده: 09120000002 | پیک تأییدشده: 09120000003 | مدیریت: 09120000004 | پیک در انتظار: 09120000006\")"
+    ]
+  ],
+  "api\\management\\commands\\load_locations.py": [
+    [
+      1,
+      "\"\"\"Load province and city reference data idempotently.\"\"\""
+    ],
+    [
+      2,
+      "from django.core.management.base import BaseCommand"
+    ],
+    [
+      3,
+      "from django.db import transaction"
     ],
     [
       4,
@@ -184,19 +7772,103 @@
     ],
     [
       5,
-      "if __name__ == \"__main__\":"
+      "from api.location_data import PROVINCE_CITIES, PROVINCE_NAMES"
     ],
     [
       6,
-      "    os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"config.settings\")"
+      "from api.models import City, Province"
     ],
     [
       7,
-      "    from django.core.management import execute_from_command_line"
+      ""
     ],
     [
       8,
-      "    execute_from_command_line(sys.argv)"
+      ""
+    ],
+    [
+      9,
+      "class Command(BaseCommand):"
+    ],
+    [
+      10,
+      "    help = \"Import the province/city reference list from version146.json.\""
+    ],
+    [
+      11,
+      ""
+    ],
+    [
+      12,
+      "    @transaction.atomic"
+    ],
+    [
+      13,
+      "    def handle(self, *args, **options):"
+    ],
+    [
+      14,
+      "        province_count = 0"
+    ],
+    [
+      15,
+      "        city_count = 0"
+    ],
+    [
+      16,
+      "        for province_name in PROVINCE_NAMES:"
+    ],
+    [
+      17,
+      "            province, _ = Province.objects.get_or_create(name=province_name)"
+    ],
+    [
+      18,
+      "            province_count += 1"
+    ],
+    [
+      19,
+      "            for raw_city_name in PROVINCE_CITIES.get(province_name, []):"
+    ],
+    [
+      20,
+      "                city_name = raw_city_name.strip()"
+    ],
+    [
+      21,
+      "                if not city_name:"
+    ],
+    [
+      22,
+      "                    continue"
+    ],
+    [
+      23,
+      "                City.objects.get_or_create(province=province, name=city_name)"
+    ],
+    [
+      24,
+      "                city_count += 1"
+    ],
+    [
+      25,
+      "        self.stdout.write("
+    ],
+    [
+      26,
+      "            self.style.SUCCESS("
+    ],
+    [
+      27,
+      "                f\"استان‌های مرجع: {province_count} | شهرهای مرجع: {city_count}\""
+    ],
+    [
+      28,
+      "            )"
+    ],
+    [
+      29,
+      "        )"
     ]
   ]
 }
